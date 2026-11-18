@@ -69,33 +69,57 @@ class BudgetController extends Controller
             'year'   => ['required', 'integer', 'between:2000,2100'],
         ]);
 
-        $category = $user->categories()->findOrFail($data['category_id']);
+            $category = $user->categories()->findOrFail($data['category_id']);
 
-        if ($category->type !== 'expense') {
-            return response()->json([
-                'message' => 'Budget hanya untuk kategori pengeluaran',
-                'errors'  => ['category_id' => ['Budget hanya untuk kategori pengeluaran']],
+            if ($category->type !== 'expense') {
+                return response()->json([
+                    'message' => 'Budget hanya untuk kategori pengeluaran',
+                    'errors'  => ['category_id' => ['Budget hanya untuk kategori pengeluaran']],
             ], 422);
         }
 
-        $already = $user->budgets()
-            ->where('category_id', $data['category_id'])
-            ->where('month', $data['month'])
-            ->where('year', $data['year'])
-            ->exists();
+            $already = $user->budgets()
+                ->where('category_id', $data['category_id'])
+                ->where('month', $data['month'])
+                ->where('year', $data['year'])
+                ->exists();
 
-        if ($already) {
-            return response()->json([
-                'message' => 'Budget kategori ini untuk bulan tersebut sudah ada',
+            if ($already) {
+                return response()->json([
+                    'message' => 'Budget kategori ini untuk bulan tersebut sudah ada',
             ], 409);
         }
 
-        $budget = $user->budgets()->create($data);
+            $budget = $user->budgets()->create($data);
+            $budget->load('category');
+
+            return response()->json([
+                'message' => 'Budget berhasil dibuat',
+                'data'    => $budget,
+        ], 201);
+    }
+
+        public function update(Request $request, $id)
+    {
+        $budget = $request->user()->budgets()->findOrFail($id);
+
+        $data = $request->validate([
+            'amount' => ['required', 'numeric', 'gt:0', 'max:9999999999999'],
+        ]);
+
+        $budget->update($data);
         $budget->load('category');
 
         return response()->json([
-            'message' => 'Budget berhasil dibuat',
+            'message' => 'Budget berhasil diubah',
             'data'    => $budget,
-        ], 201);
+        ]);
+    }
+
+    public function destroy(Request $request, $id)
+    {
+        $request->user()->budgets()->findOrFail($id)->delete();
+
+        return response()->json(['message' => 'Budget berhasil dihapus']);
     }
 }

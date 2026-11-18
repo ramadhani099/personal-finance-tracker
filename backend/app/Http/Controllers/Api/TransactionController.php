@@ -65,7 +65,45 @@ class TransactionController extends Controller
             ->withQueryString();
 
         return response()->json($transactions);
-    }    
+    }
+    
+        public function export(Request $request)
+    {
+        $filters = $request->validate([
+            'from' => ['nullable', 'date'],
+            'to'   => ['nullable', 'date', 'after_or_equal:from'],
+        ]);
+
+        $query = $request->user()->transactions()
+            ->with('category')
+            ->when($filters['from'] ?? null, fn ($q, $d) => $q->whereDate('date', '>=', $d))
+            ->when($filters['to'] ?? null, fn ($q, $d) => $q->whereDate('date', '<=', $d))
+            ->orderBy('date')
+            ->orderBy('id');
+
+        // Cegah rumus Excel: awali teks berbahaya dengan tanda '
+        $safe = fn ($v) => preg_match('/^[=+\-@]/', (string) $v) ? "'" . $v : $v;
+
+        return response()->streamDownload(function () use ($query, $safe) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['Tanggal', 'Judul', 'Kategori', 'Jenis', 'Nominal', 'Deskripsi']);
+
+            $query->chunk(200, function ($rows) use ($out, $safe) {
+                foreach ($rows as $t) {
+                    fputcsv($out, [
+                        $t->date->format('Y-m-d'),
+                        $safe($t->title),
+                        $safe($t->category->name),
+                        $t->type,
+                        $t->amount,
+                        $safe($t->description),
+                    ]);
+                }
+            });
+
+            fclose($out);
+        }, 'transaksi.csv', ['Content-Type' => 'text/csv']);
+    }
 
     public function show(Request $request, int $id): JsonResponse
     {
