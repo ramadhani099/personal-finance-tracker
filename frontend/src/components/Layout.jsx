@@ -4,6 +4,9 @@ import api from '../services/api'
 const links = [
   { to: '/dashboard', label: 'Dashboard' },
   { to: '/transactions', label: 'Transactions' },
+  { to: '/analytics', label: 'Analytics' },
+  { to: '/budgets', label: 'Budgets' },
+  { to: '/categories', label: 'Categories'},
 ]
 
 export default function Layout() {

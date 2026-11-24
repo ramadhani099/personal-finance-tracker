@@ -1,15 +1,14 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import api from '../services/api'
 import TransactionForm from '../components/TransactionForm'
+import { formatRupiah } from '../utils/format'
 
-const formatRupiah = (value) =>
-  new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(Number(value))
 
 export default function Transactions() {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const categoryId = searchParams.get('category_id')
+
   const [transactions, setTransactions] = useState([])
   const [page, setPage] = useState(1)
   const [lastPage, setLastPage] = useState(1)
@@ -18,12 +17,25 @@ export default function Transactions() {
   const [showForm, setShowForm] = useState(false)
   const [editing, setEditing] = useState(null)
   const [reloadKey, setReloadKey] = useState(0)
+  const [categoryName, setCategoryName] = useState('')
+
+  // Ambil nama kategori untuk ditampilkan di keterangan filter.
+  useEffect(() => {
+    if (!categoryId) return
+
+    api.get('/categories').then((res) => {
+      const found = res.data.data.find((c) => String(c.id) === categoryId)
+      setCategoryName(found ? found.name : '')
+    })
+  }, [categoryId])
 
   useEffect(() => {
     let cancelled = false
 
     api
-      .get('/transactions', { params: { page } })
+      .get('/transactions', {
+        params: { page, category_id: categoryId || undefined },
+      })
       .then((res) => {
         if (cancelled) return
         setTransactions(res.data.data)
@@ -40,11 +52,17 @@ export default function Transactions() {
     return () => {
       cancelled = true
     }
-  }, [page, reloadKey])
+  }, [page, reloadKey, categoryId])
 
   const goToPage = (newPage) => {
     setLoading(true)
     setPage(newPage)
+  }
+
+  const clearFilter = () => {
+    setLoading(true)
+    setPage(1)
+    setSearchParams({})
   }
 
   const closeForm = () => {
@@ -90,6 +108,18 @@ export default function Transactions() {
         )}
       </div>
 
+      {categoryId && (
+        <div className="mt-4 flex items-center justify-between rounded bg-blue-50 p-3 text-sm text-blue-800">
+          <span>
+            Menampilkan transaksi kategori:{' '}
+            <strong>{categoryName || `#${categoryId}`}</strong>
+          </span>
+          <button onClick={clearFilter} className="underline">
+            Hapus filter
+          </button>
+        </div>
+      )}
+
       {(showForm || editing) && (
         <TransactionForm
           key={editing?.id ?? 'new'}
@@ -108,7 +138,11 @@ export default function Transactions() {
       {loading && <p className="mt-4 text-gray-500">Memuat...</p>}
 
       {!loading && !error && transactions.length === 0 && (
-        <p className="mt-4 text-gray-500">Belum ada transaksi.</p>
+        <p className="mt-4 text-gray-500">
+          {categoryId
+            ? 'Belum ada transaksi di kategori ini.'
+            : 'Belum ada transaksi.'}
+        </p>
       )}
 
       {!loading && transactions.length > 0 && (

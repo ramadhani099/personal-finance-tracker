@@ -5,13 +5,31 @@ import Dashboard from './pages/Dashboard'
 import Transactions from './pages/Transactions'
 import ProtectedRoute from './components/ProtectedRoute'
 import Layout from './components/Layout'
+import Analytics from './pages/Analytics'
+import Budgets from './pages/Budgets'
+import Categories from './pages/Categories'
+import GuestRoute from './components/GuestRoute'
 
 function App() {
   return (
     <Routes>
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
+      <Route
+        path="/login"
+        element={
+          <GuestRoute>
+            <Login />
+          </GuestRoute>
+        }
+      />
+      <Route
+        path="/register"
+        element={
+          <GuestRoute>
+            <Register />
+          </GuestRoute>
+        }
+      />
       <Route
         element={
           <ProtectedRoute>
@@ -21,6 +39,9 @@ function App() {
       >
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/transactions" element={<Transactions />} />
+        <Route path="/analytics" element={<Analytics />} />
+        <Route path="/budgets" element={<Budgets />} />
+        <Route path="/categories" element={<Categories />} />
       </Route>
         
       

@@ -14,4 +14,20 @@ api.interceptors.request.use((config) => {
   return config
 })
 
+// Setelah setiap respons diterima: kalau 401, keluarkan user.
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const isLoginRequest = error.config?.url === '/login'
+
+    if (error.response?.status === 401 && !isLoginRequest) {
+      localStorage.removeItem('token')
+      localStorage.removeItem('user')
+      window.location.href = '/login'
+    }
+
+    return Promise.reject(error)
+  }
+)
+
 export default api
