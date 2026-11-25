@@ -9,6 +9,7 @@ import Analytics from './pages/Analytics'
 import Budgets from './pages/Budgets'
 import Categories from './pages/Categories'
 import GuestRoute from './components/GuestRoute'
+import Settings from './pages/Settings'
 
 function App() {
   return (
@@ -42,6 +43,7 @@ function App() {
         <Route path="/analytics" element={<Analytics />} />
         <Route path="/budgets" element={<Budgets />} />
         <Route path="/categories" element={<Categories />} />
+        <Route path="/settings" element={<Settings />} />
       </Route>
         
       
