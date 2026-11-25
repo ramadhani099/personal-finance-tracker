@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Download } from 'lucide-react'
+import toast from 'react-hot-toast'
 import api from '../services/api'
 import TransactionForm from '../components/TransactionForm'
 import TransactionFilters from '../components/TransactionFilters'
@@ -105,7 +106,7 @@ export default function Transactions() {
       link.remove()
       window.URL.revokeObjectURL(url)
     } catch {
-      setError('Gagal mengunduh CSV')
+      toast.error('Gagal mengunduh CSV')
     }
   }
 
@@ -116,6 +117,7 @@ export default function Transactions() {
 
   const handleSaved = () => {
     const wasEditing = editing !== null
+    toast.success(wasEditing ? 'Transaksi diperbarui' : 'Transaksi ditambahkan')   // <-- baris baru
     closeForm()
     setLoading(true)
     if (!wasEditing) setPage(1)
@@ -127,6 +129,7 @@ export default function Transactions() {
 
     try {
       await api.delete(`/transactions/${t.id}`)
+      toast.success('Transaksi dihapus')   // <-- baris baru
       setLoading(true)
       if (transactions.length === 1 && page > 1) {
         setPage(page - 1)
@@ -134,7 +137,7 @@ export default function Transactions() {
         setReloadKey((k) => k + 1)
       }
     } catch {
-      setError('Gagal menghapus transaksi')
+      toast.error('Gagal menghapus transaksi')   // <-- ganti dari setError(...)
     }
   }
 
