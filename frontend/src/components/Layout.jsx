@@ -1,102 +1,130 @@
 import { useState } from 'react'
-import { Menu, X } from 'lucide-react'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import {
+  ArrowLeftRight,
+  LayoutDashboard,
+  LogOut,
+  PieChart,
+  Tags,
+  Target,
+} from 'lucide-react'
 import api from '../services/api'
 
 const links = [
-  { to: '/dashboard', label: 'Dashboard' },
-  { to: '/transactions', label: 'Transactions' },
-  { to: '/analytics', label: 'Analytics' },
-  { to: '/budgets', label: 'Budgets' },
-  { to: '/categories', label: 'Categories' },
-  { to: '/settings', label: 'Settings' },
+  { to: '/dashboard', label: 'Dashboard', short: 'Home', icon: LayoutDashboard },
+  { to: '/transactions', label: 'Transactions', short: 'Transaksi', icon: ArrowLeftRight },
+  { to: '/analytics', label: 'Analytics', short: 'Analitik', icon: PieChart },
+  { to: '/budgets', label: 'Budgets', short: 'Budget', icon: Target },
+  { to: '/categories', label: 'Categories', short: 'Kategori', icon: Tags },
 ]
+
+function getUser() {
+  try {
+    return JSON.parse(localStorage.getItem('user')) || {}
+  } catch {
+    return {}
+  }
+}
 
 export default function Layout() {
   const navigate = useNavigate()
-  const [open, setOpen] = useState(false)
-  const user = JSON.parse(localStorage.getItem('user') || '{}')
+  const user = getUser()
+  const [loggingOut, setLoggingOut] = useState(false)
+  const initial = (user.name || '?').charAt(0).toUpperCase()
 
   const handleLogout = async () => {
+    setLoggingOut(true)
     try {
       await api.post('/logout')
     } catch {
-      // Token mungkin sudah tidak valid di server, tetap lanjut keluar.
-    } finally {
-      localStorage.removeItem('token')
-      localStorage.removeItem('user')
-      navigate('/login')
+      // token sudah tidak valid di server, tetap lanjut keluar
     }
+    localStorage.removeItem('token')
+    localStorage.removeItem('user')
+    navigate('/login')
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="border-b bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between p-4">
-          <span className="font-bold text-blue-600">Finance Tracker</span>
-
-          {/* Menu untuk layar lebar */}
-          <nav className="hidden gap-4 md:flex">
-            {links.map((link) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                className={({ isActive }) =>
-                  isActive ? 'font-semibold text-blue-600' : 'text-gray-600'
-                }
-              >
-                {link.label}
-              </NavLink>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-3">
-            <span className="hidden text-sm text-gray-600 sm:inline">
-              {user.name}
+    <div className="min-h-screen bg-slate-50 text-slate-800">
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
+          <Link
+            to="/dashboard"
+            className="flex items-center gap-2 font-bold text-brand-700"
+          >
+            <span className="grid h-8 w-8 place-items-center rounded-xl bg-brand-600 text-white">
+              F
             </span>
-            <button
-              onClick={handleLogout}
-              className="rounded bg-red-600 px-3 py-1 text-sm text-white"
-            >
-              Logout
-            </button>
-            <button
-              onClick={() => setOpen(!open)}
-              className="rounded p-1 text-gray-600 md:hidden"
-              aria-label="Buka menu"
-              aria-expanded={open}
-            >
-              {open ? <X size={22} /> : <Menu size={22} />}
-            </button>
-          </div>
-        </div>
+            <span className="whitespace-nowrap">Finance Tracker</span>
+          </Link>
 
-        {/* Menu untuk layar kecil (hamburger) */}
-        {open && (
-          <nav className="flex flex-col border-t md:hidden">
-            {links.map((link) => (
+          <nav className="hidden items-center gap-1 md:flex">
+            {links.map(({ to, label, icon: Icon }) => (
               <NavLink
-                key={link.to}
-                to={link.to}
-                onClick={() => setOpen(false)}
+                key={to}
+                to={to}
                 className={({ isActive }) =>
-                  `px-4 py-3 ${
+                  `flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition ${
                     isActive
-                      ? 'bg-blue-50 font-semibold text-blue-600'
-                      : 'text-gray-700'
+                      ? 'bg-brand-50 text-brand-700'
+                      : 'text-slate-500 hover:bg-slate-100'
                   }`
                 }
               >
-                {link.label}
+                <Icon size={16} />
+                {label}
               </NavLink>
             ))}
           </nav>
-        )}
+
+          <div className="flex items-center gap-2">
+            <Link
+              to="/settings"
+              title="Settings"
+              className="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 hover:bg-slate-100"
+            >
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700">
+                {initial}
+              </span>
+              <span className="hidden text-sm font-medium sm:inline">
+                {user.name}
+              </span>
+            </Link>
+            <button
+              onClick={handleLogout}
+              disabled={loggingOut}
+              title="Logout"
+              className="grid h-9 w-9 place-items-center rounded-full text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+            >
+              <LogOut size={18} />
+            </button>
+          </div>
+        </div>
       </header>
 
-      <main className="mx-auto max-w-5xl p-4">
+      <main className="mx-auto max-w-5xl px-4 pb-28 pt-6 md:pb-10">
         <Outlet />
       </main>
+
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white md:hidden">
+        <ul className="mx-auto flex max-w-md justify-around px-2 py-2">
+          {links.map(({ to, short, icon: Icon }) => (
+            <li key={to}>
+              <NavLink
+                to={to}
+                className={({ isActive }) =>
+                  `flex flex-col items-center gap-1 rounded-xl px-3 py-1 text-[11px] font-medium ${
+                    isActive ? 'text-brand-600' : 'text-slate-400'
+                  }`
+                }
+              >
+                <Icon size={20} />
+                {short}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </div>
   )
 }

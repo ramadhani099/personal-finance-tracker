@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Download } from 'lucide-react'
 import toast from 'react-hot-toast'
+import Skeleton from '../components/Skeleton'
 import api from '../services/api'
 import TransactionForm from '../components/TransactionForm'
 import TransactionFilters from '../components/TransactionFilters'
@@ -199,7 +200,13 @@ export default function Transactions() {
         </p>
       )}
 
-      {loading && <p className="mt-4 text-gray-500">Memuat...</p>}
+      {loading && (
+        <div className="mt-4 space-y-2">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <Skeleton key={n} className="h-10 w-full" />
+          ))}
+        </div>
+      )}
 
       {!loading && !error && transactions.length === 0 && (
         <p className="mt-4 text-gray-500">
