@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import toast from 'react-hot-toast'
 import api from '../services/api'
 
 function getStoredUser() {
@@ -30,7 +31,6 @@ export default function Settings() {
   const [name, setName] = useState(user.name || '')
   const [email, setEmail] = useState(user.email || '')
   const [profileErrors, setProfileErrors] = useState({})
-  const [profileMessage, setProfileMessage] = useState('')
   const [profileLoading, setProfileLoading] = useState(false)
 
   const emptyPasswords = {
@@ -40,19 +40,17 @@ export default function Settings() {
   }
   const [passwords, setPasswords] = useState(emptyPasswords)
   const [passwordErrors, setPasswordErrors] = useState({})
-  const [passwordMessage, setPasswordMessage] = useState('')
   const [passwordLoading, setPasswordLoading] = useState(false)
 
   const handleProfile = async (e) => {
     e.preventDefault()
     setProfileLoading(true)
     setProfileErrors({})
-    setProfileMessage('')
 
     try {
       const res = await api.put('/user', { name, email })
       localStorage.setItem('user', JSON.stringify(res.data.user))
-      setProfileMessage(res.data.message)
+      toast.success(res.data.message)
     } catch (err) {
       if (err.response?.status === 422) {
         setProfileErrors(err.response.data.errors || {})
@@ -68,11 +66,10 @@ export default function Settings() {
     e.preventDefault()
     setPasswordLoading(true)
     setPasswordErrors({})
-    setPasswordMessage('')
 
     try {
       const res = await api.put('/user/password', passwords)
-      setPasswordMessage(res.data.message)
+      toast.success(res.data.message)
       setPasswords(emptyPasswords)
     } catch (err) {
       if (err.response?.status === 422) {
@@ -101,11 +98,6 @@ export default function Settings() {
       >
         <h2 className="text-lg font-semibold">Profil</h2>
 
-        {profileMessage && (
-          <p className="rounded bg-green-100 p-2 text-sm text-green-700">
-            {profileMessage}
-          </p>
-        )}
         {profileErrors.general && (
           <p className="rounded bg-red-100 p-2 text-sm text-red-700">
             {profileErrors.general[0]}
@@ -141,11 +133,6 @@ export default function Settings() {
       >
         <h2 className="text-lg font-semibold">Ganti Password</h2>
 
-        {passwordMessage && (
-          <p className="rounded bg-green-100 p-2 text-sm text-green-700">
-            {passwordMessage}
-          </p>
-        )}
         {passwordErrors.general && (
           <p className="rounded bg-red-100 p-2 text-sm text-red-700">
             {passwordErrors.general[0]}
