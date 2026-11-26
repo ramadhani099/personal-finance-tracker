@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { User, Mail, Lock, ChevronRight, ArrowLeft } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { User, Mail, Lock, Tags, ChevronRight, ArrowLeft } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../services/api';
 
@@ -188,6 +189,20 @@ export default function Settings() {
           </button>
         ))}
       </div>
+
+      <Link
+        to="/categories"
+        className="mt-3 flex items-center gap-4 rounded-2xl border bg-surface p-4 hover:bg-soft"
+      >
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+          <Tags size={20} />
+        </span>
+        <span className="flex-1">
+          <span className="block font-medium">Kategori</span>
+          <span className="block text-sm text-muted">Kelola kategori pemasukan dan pengeluaran</span>
+        </span>
+        <ChevronRight size={18} className="text-muted" />
+      </Link>
     </div>
   );
 }

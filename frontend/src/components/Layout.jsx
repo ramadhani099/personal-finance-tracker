@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import {
-  ArrowLeftRight,
+  History,
   LayoutDashboard,
   LogOut,
   PieChart,
+  Plus,
   Settings,
   Tags,
   Target,
@@ -14,7 +15,7 @@ import ThemeToggle from './ThemeToggle'
 
 const links = [
   { to: '/dashboard', label: 'Dashboard', short: 'Home', icon: LayoutDashboard },
-  { to: '/transactions', label: 'Transactions', short: 'Transaksi', icon: ArrowLeftRight },
+  { to: '/transactions', label: 'History', short: 'History', icon: History },
   { to: '/analytics', label: 'Analytics', short: 'Analitik', icon: PieChart },
   { to: '/budgets', label: 'Budgets', short: 'Budget', icon: Target },
   { to: '/categories', label: 'Categories', short: 'Kategori', icon: Tags },
@@ -26,6 +27,26 @@ function getUser() {
   } catch {
     return {}
   }
+}
+
+const mobileLinks = links.filter((l) => l.to !== '/categories')
+
+function MobileLink({ to, short, icon: Icon }) {
+  return (
+    <li>
+      <NavLink
+        to={to}
+        className={({ isActive }) =>
+          `flex flex-col items-center gap-1 py-1 text-[11px] font-medium ${
+            isActive ? 'text-brand-600' : 'text-muted'
+          }`
+        }
+      >
+        <Icon size={20} />
+        {short}
+      </NavLink>
+    </li>
+  )
 }
 
 const sideLink = ({ isActive }) =>
@@ -80,7 +101,13 @@ export default function Layout() {
           <p className="mt-2 max-w-full truncate font-semibold">{user.name}</p>
           <p className="max-w-full truncate text-xs text-muted">{user.email}</p>
         </div>
-
+        <Link
+          to="/transactions/new"
+          className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-3 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-500/30 hover:bg-brand-500"
+        >
+          <Plus size={18} />
+          Tambah Transaksi
+        </Link>
         <nav className="mt-6 flex-1 space-y-1">
           {links.map(({ to, label, icon: Icon }) => (
             <NavLink key={to} to={to} className={sideLink}>
@@ -138,23 +165,23 @@ export default function Layout() {
         </main>
       </div>
 
-      {/* Bar bawah: hanya HP dan tablet */}
+            {/* Bar bawah: hanya HP dan tablet */}
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface lg:hidden">
-        <ul className="mx-auto flex max-w-md justify-around px-2 py-2">
-          {links.map(({ to, short, icon: Icon }) => (
-            <li key={to}>
-              <NavLink
-                to={to}
-                className={({ isActive }) =>
-                  `flex flex-col items-center gap-1 rounded-xl px-3 py-1 text-[11px] font-medium ${
-                    isActive ? 'text-brand-600' : 'text-muted'
-                  }`
-                }
-              >
-                <Icon size={20} />
-                {short}
-              </NavLink>
-            </li>
+        <ul className="mx-auto grid max-w-md grid-cols-5 px-2 py-2">
+          {mobileLinks.slice(0, 2).map((item) => (
+            <MobileLink key={item.to} {...item} />
+          ))}
+          <li className="relative">
+            <Link
+              to="/transactions/new"
+              aria-label="Tambah transaksi"
+              className="absolute -top-8 left-1/2 grid h-14 w-14 -translate-x-1/2 place-items-center rounded-full bg-brand-600 text-white shadow-lg shadow-brand-500/40 ring-4 ring-page hover:bg-brand-500"
+            >
+              <Plus size={26} />
+            </Link>
+          </li>
+          {mobileLinks.slice(2).map((item) => (
+            <MobileLink key={item.to} {...item} />
           ))}
         </ul>
       </nav>

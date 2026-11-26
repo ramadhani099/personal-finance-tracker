@@ -10,6 +10,7 @@ import Budgets from './pages/Budgets'
 import Categories from './pages/Categories'
 import GuestRoute from './components/GuestRoute'
 import Settings from './pages/Settings'
+import AddTransaction from './pages/AddTransaction'
 
 function App() {
   return (
@@ -40,6 +41,8 @@ function App() {
       >
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/transactions" element={<Transactions />} />
+        <Route path="/transactions" element={<Transactions />} />
+        <Route path="/transactions/new" element={<AddTransaction />} />
         <Route path="/analytics" element={<Analytics />} />
         <Route path="/budgets" element={<Budgets />} />
         <Route path="/categories" element={<Categories />} />

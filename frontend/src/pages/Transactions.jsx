@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Download, SlidersHorizontal } from 'lucide-react'
+import { Download, Search } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../services/api'
 import Skeleton from '../components/Skeleton'
@@ -24,12 +24,13 @@ export default function Transactions() {
   const [lastPage, setLastPage] = useState(1)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [showForm, setShowForm] = useState(false)
   const [editing, setEditing] = useState(null)
   const [reloadKey, setReloadKey] = useState(0)
   const [categoryName, setCategoryName] = useState('')
   const hasFilters = Object.values(filters).some(Boolean)
   const [showFilters, setShowFilters] = useState(hasFilters)
+
+  
 
   // Ambil nama kategori untuk ditampilkan di keterangan filter.
   useEffect(() => {
@@ -113,10 +114,7 @@ export default function Transactions() {
     }
   }
 
-  const closeForm = () => {
-    setShowForm(false)
-    setEditing(null)
-  }
+  const closeForm = () => setEditing(null)
 
   const handleSaved = () => {
     const wasEditing = editing !== null
@@ -147,19 +145,19 @@ export default function Transactions() {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">Transactions</h1>
+        <h1 className="text-2xl font-bold">History</h1>
 
         <div className="flex gap-2">
           <button
             onClick={() => setShowFilters((s) => !s)}
-            title="Filter"
-            aria-label="Filter"
+            title="Cari"
+            aria-label="Cari"
             className={`relative flex items-center gap-1 rounded border px-3 py-1 ${
               showFilters ? 'border-brand-600 bg-brand-50 text-brand-700' : ''
             }`}
           >
-            <SlidersHorizontal size={16} />
-            <span className="hidden sm:inline">Filter</span>
+            <Search size={16} />
+            <span className="hidden sm:inline">Cari</span>
             {hasFilters && (
               <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-brand-600" />
             )}
@@ -175,14 +173,6 @@ export default function Transactions() {
             <span className="hidden sm:inline">Export CSV</span>
           </button>
 
-          {!showForm && !editing && (
-            <button
-              onClick={() => setShowForm(true)}
-              className="rounded bg-brand-600 px-3 py-1 text-white"
-            >
-              + Tambah Transaksi
-            </button>
-          )}
         </div>
       </div>
 
@@ -206,7 +196,7 @@ export default function Transactions() {
         </div>
       )}
 
-      {(showForm || editing) && (
+      {editing && (
         <TransactionForm
           key={editing?.id ?? 'new'}
           transaction={editing}
@@ -270,7 +260,7 @@ export default function Transactions() {
                     <td className="p-2 text-right whitespace-nowrap">
                       <button
                         onClick={() => {
-                          setShowForm(false)
+                          closeForm()
                           setEditing(t)
                         }}
                         className="mr-3 text-sm text-brand-600 underline"
