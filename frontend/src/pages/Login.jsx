@@ -62,7 +62,7 @@ export default function Login() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded bg-blue-600 p-2 font-semibold text-white disabled:opacity-50"
+          className="w-full rounded bg-brand-600 p-2 font-semibold text-white disabled:opacity-50"
         >
           {loading ? 'Memproses...' : 'Login'}
         </button>
@@ -70,7 +70,7 @@ export default function Login() {
 
       <p className="mt-4 text-sm">
         Belum punya akun?{' '}
-        <Link to="/register" className="text-blue-600 underline">
+        <Link to="/register" className="text-brand-600 underline">
           Daftar
         </Link>
       </p>

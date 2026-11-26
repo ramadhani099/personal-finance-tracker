@@ -148,7 +148,7 @@ export default function Categories() {
           <button
             type="submit"
             disabled={saving}
-            className="rounded bg-blue-600 px-4 py-2 font-semibold text-white disabled:opacity-50 sm:whitespace-nowrap"
+            className="rounded bg-brand-600 px-4 py-2 font-semibold text-white disabled:opacity-50 sm:whitespace-nowrap"
           >
             {saving ? 'Menyimpan...' : 'Simpan'}
           </button>
@@ -199,7 +199,7 @@ export default function Categories() {
                         <Link
                           to={`/transactions?category_id=${c.id}`}
                           title="Lihat transaksi kategori ini"
-                          className="hover:text-blue-600 hover:underline"
+                          className="hover:text-brand-600 hover:underline"
                         >
                           {c.name}
                         </Link>
@@ -208,7 +208,7 @@ export default function Categories() {
                             onClick={() => handleRename(c)}
                             title="Ubah nama"
                             aria-label={`Ubah nama ${c.name}`}
-                            className="rounded p-1 text-gray-500 hover:bg-gray-100 hover:text-blue-600"
+                            className="rounded p-1 text-gray-500 hover:bg-gray-100 hover:text-brand-600"
                           >
                             <Pencil size={16} />
                           </button>

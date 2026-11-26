@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Download } from 'lucide-react'
+import { Download, SlidersHorizontal } from 'lucide-react'
 import toast from 'react-hot-toast'
-import Skeleton from '../components/Skeleton'
 import api from '../services/api'
+import Skeleton from '../components/Skeleton'
 import TransactionForm from '../components/TransactionForm'
 import TransactionFilters from '../components/TransactionFilters'
 import { formatRupiah } from '../utils/format'
@@ -28,6 +28,8 @@ export default function Transactions() {
   const [editing, setEditing] = useState(null)
   const [reloadKey, setReloadKey] = useState(0)
   const [categoryName, setCategoryName] = useState('')
+  const hasFilters = Object.values(filters).some(Boolean)
+  const [showFilters, setShowFilters] = useState(hasFilters)
 
   // Ambil nama kategori untuk ditampilkan di keterangan filter.
   useEffect(() => {
@@ -149,16 +151,34 @@ export default function Transactions() {
 
         <div className="flex gap-2">
           <button
+            onClick={() => setShowFilters((s) => !s)}
+            title="Filter"
+            aria-label="Filter"
+            className={`relative flex items-center gap-1 rounded border px-3 py-1 ${
+              showFilters ? 'border-brand-600 bg-brand-50 text-brand-700' : ''
+            }`}
+          >
+            <SlidersHorizontal size={16} />
+            <span className="hidden sm:inline">Filter</span>
+            {hasFilters && (
+              <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-brand-600" />
+            )}
+          </button>
+
+          <button
             onClick={handleExport}
+            title="Export CSV"
+            aria-label="Export CSV"
             className="flex items-center gap-1 rounded border px-3 py-1"
           >
             <Download size={16} />
-            Export CSV
+            <span className="hidden sm:inline">Export CSV</span>
           </button>
+
           {!showForm && !editing && (
             <button
               onClick={() => setShowForm(true)}
-              className="rounded bg-blue-600 px-3 py-1 text-white"
+              className="rounded bg-brand-600 px-3 py-1 text-white"
             >
               + Tambah Transaksi
             </button>
@@ -166,15 +186,16 @@ export default function Transactions() {
         </div>
       </div>
 
-      <TransactionFilters
-        key={queryString}
-        initial={filters}
-        onApply={applyFilters}
-        onReset={resetFilters}
-      />
-
+      {showFilters && (
+        <TransactionFilters
+          key={queryString}
+          initial={filters}
+          onApply={applyFilters}
+          onReset={resetFilters}
+        />
+      )}
       {categoryId && (
-        <div className="mt-4 flex items-center justify-between rounded bg-blue-50 p-3 text-sm text-blue-800">
+        <div className="mt-4 flex items-center justify-between rounded bg-brand-50 p-3 text-sm text-brand-700">
           <span>
             Menampilkan transaksi kategori:{' '}
             <strong>{categoryName || `#${categoryId}`}</strong>
@@ -240,7 +261,7 @@ export default function Transactions() {
                       {t.type === 'income' ? 'Pemasukan' : 'Pengeluaran'}
                     </td>
                     <td
-                      className={`p-2 text-right font-semibold ${
+                      className={`p-2 text-right font-semibold whitespace-nowrap ${
                         t.type === 'income' ? 'text-green-600' : 'text-red-600'
                       }`}
                     >
@@ -252,7 +273,7 @@ export default function Transactions() {
                           setShowForm(false)
                           setEditing(t)
                         }}
-                        className="mr-3 text-sm text-blue-600 underline"
+                        className="mr-3 text-sm text-brand-600 underline"
                       >
                         Edit
                       </button>

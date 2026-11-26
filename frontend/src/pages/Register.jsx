@@ -88,7 +88,7 @@ export default function Register() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded bg-blue-600 p-2 font-semibold text-white disabled:opacity-50"
+          className="w-full rounded bg-brand-600 p-2 font-semibold text-white disabled:opacity-50"
         >
           {loading ? 'Memproses...' : 'Daftar'}
         </button>
@@ -96,7 +96,7 @@ export default function Register() {
 
       <p className="mt-4 text-sm">
         Sudah punya akun?{' '}
-        <Link to="/login" className="text-blue-600 underline">
+        <Link to="/login" className="text-brand-600 underline">
           Login
         </Link>
       </p>

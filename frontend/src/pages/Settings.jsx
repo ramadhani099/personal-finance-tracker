@@ -121,7 +121,7 @@ export default function Settings() {
         <button
           type="submit"
           disabled={profileLoading}
-          className="rounded bg-blue-600 px-4 py-2 text-white disabled:opacity-50"
+          className="rounded bg-brand-600 px-4 py-2 text-white disabled:opacity-50"
         >
           {profileLoading ? 'Menyimpan...' : 'Simpan Profil'}
         </button>
@@ -163,7 +163,7 @@ export default function Settings() {
         <button
           type="submit"
           disabled={passwordLoading}
-          className="rounded bg-blue-600 px-4 py-2 text-white disabled:opacity-50"
+          className="rounded bg-brand-600 px-4 py-2 text-white disabled:opacity-50"
         >
           {passwordLoading ? 'Menyimpan...' : 'Ganti Password'}
         </button>

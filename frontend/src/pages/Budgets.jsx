@@ -182,7 +182,7 @@ export default function Budgets() {
                 <button
                     type="submit"
                     disabled={saving}
-                    className="rounded bg-blue-600 px-4 py-2 font-semibold text-white disabled:opacity-50"
+                    className="rounded bg-brand-600 px-4 py-2 font-semibold text-white disabled:opacity-50"
                 >
                     {saving ? 'Menyimpan...' : 'Simpan Budget'}
                 </button>
@@ -207,7 +207,7 @@ export default function Budgets() {
                                 <div className="flex gap-3">
                                     <button
                                         onClick={() => handleEdit(b)}
-                                        className="text-sm text-blue-600 underline"
+                                        className="text-sm text-brand-600 underline"
                                     >
                                         Edit
                                     </button>

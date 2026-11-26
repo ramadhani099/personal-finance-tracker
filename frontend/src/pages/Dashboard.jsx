@@ -1,19 +1,36 @@
 import { useEffect, useState } from 'react'
-import { Scale, TrendingDown, TrendingUp, Wallet } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  TrendingDown,
+  TrendingUp,
+} from 'lucide-react'
 import api from '../services/api'
 import MonthYearPicker from '../components/MonthYearPicker'
+import Skeleton from '../components/Skeleton'
 import { formatRupiah } from '../utils/format'
 
-
-
-function StatCard({ icon: Icon, label, value, color }) {
+function SkeletonBlock({ className }) {
   return (
-    <div className="rounded bg-white p-4 shadow">
-      <div className="flex items-center gap-2 text-sm text-gray-500">
+    <div className={`overflow-hidden ${className}`}>
+      <Skeleton className="h-full w-full" />
+    </div>
+  )
+}
+
+function MiniCard({ icon: Icon, label, value, iconClass, valueClass }) {
+  return (
+    <div className="rounded-2xl bg-white p-4 shadow-sm">
+      <span
+        className={`grid h-9 w-9 place-items-center rounded-full ${iconClass}`}
+      >
         <Icon size={18} />
-        {label}
-      </div>
-      <p className={`mt-2 text-xl font-bold ${color}`}>{formatRupiah(value)}</p>
+      </span>
+      <p className="mt-3 text-sm text-slate-500">{label}</p>
+      <p className={`mt-1 text-lg font-bold sm:text-xl ${valueClass}`}>
+        {formatRupiah(value)}
+      </p>
     </div>
   )
 }
@@ -21,7 +38,6 @@ function StatCard({ icon: Icon, label, value, color }) {
 export default function Dashboard() {
   const user = JSON.parse(localStorage.getItem('user') || '{}')
   const now = new Date()
-  
 
   const [month, setMonth] = useState(now.getMonth() + 1)
   const [year, setYear] = useState(now.getFullYear())
@@ -59,74 +75,118 @@ export default function Dashboard() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Dashboard</h1>
-          <p className="text-sm text-gray-600">Halo, {user.name}!</p>
+          <p className="text-sm text-slate-500">Selamat datang kembali,</p>
+          <h1 className="text-2xl font-bold">{user.name}</h1>
         </div>
 
         <MonthYearPicker month={month} year={year} onChange={handlePeriodChange} />
       </div>
 
       {error && (
-        <p className="mt-4 rounded bg-red-100 p-2 text-sm text-red-700">
+        <p className="mt-4 rounded-xl bg-red-100 p-3 text-sm text-red-700">
           {error}
         </p>
       )}
 
-      {loading && <p className="mt-4 text-gray-500">Memuat...</p>}
+      {loading && (
+        <div className="mt-5 space-y-4">
+          <SkeletonBlock className="h-40 rounded-3xl" />
+          <div className="grid grid-cols-2 gap-4">
+            <SkeletonBlock className="h-28 rounded-2xl" />
+            <SkeletonBlock className="h-28 rounded-2xl" />
+          </div>
+          <div className="space-y-2">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <SkeletonBlock key={n} className="h-14 rounded-2xl" />
+            ))}
+          </div>
+        </div>
+      )}
 
       {!loading && data && (
         <>
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StatCard
-              icon={Wallet}
-              label="Saldo Total"
-              value={data.total_balance}
-              color="text-gray-800"
-            />
-            <StatCard
+          <div className="relative mt-5 overflow-hidden rounded-3xl bg-gradient-to-br from-brand-500 to-brand-700 p-6 text-white shadow-lg">
+            <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
+            <div className="absolute -bottom-12 right-16 h-32 w-32 rounded-full bg-white/10" />
+
+            <p className="relative text-sm text-white/80">Saldo Total</p>
+            <p className="relative mt-1 text-3xl font-bold sm:text-4xl">
+              {formatRupiah(data.total_balance)}
+            </p>
+            <p className="relative mt-4 inline-block rounded-full bg-white/20 px-3 py-1 text-xs font-medium">
+              {data.summary.balance < 0 ? '-' : '+'}{' '}
+              {formatRupiah(Math.abs(data.summary.balance))} bulan ini
+            </p>
+          </div>
+
+          <div className="mt-4 grid grid-cols-2 gap-4">
+            <MiniCard
               icon={TrendingUp}
               label="Pemasukan"
               value={data.summary.income}
-              color="text-green-600"
+              iconClass="bg-green-100 text-green-600"
+              valueClass="text-green-600"
             />
-            <StatCard
+            <MiniCard
               icon={TrendingDown}
               label="Pengeluaran"
               value={data.summary.expense}
-              color="text-red-600"
-            />
-            <StatCard
-              icon={Scale}
-              label="Selisih Bulan Ini"
-              value={data.summary.balance}
-              color={data.summary.balance < 0 ? 'text-red-600' : 'text-green-600'}
+              iconClass="bg-red-100 text-red-600"
+              valueClass="text-red-600"
             />
           </div>
 
-          <h2 className="mt-6 font-semibold">Transaksi Terbaru</h2>
+          <div className="mt-6 flex items-center justify-between">
+            <h2 className="text-lg font-semibold">Transaksi Terbaru</h2>
+            <Link
+              to="/transactions"
+              className="text-sm font-medium text-brand-600 hover:underline"
+            >
+              Lihat semua
+            </Link>
+          </div>
+
           {data.recent_transactions.length === 0 ? (
-            <p className="mt-2 text-gray-500">Belum ada transaksi.</p>
+            <p className="mt-2 text-slate-500">Belum ada transaksi.</p>
           ) : (
-            <ul className="mt-2 divide-y rounded bg-white shadow">
-              {data.recent_transactions.map((t) => (
-                <li key={t.id} className="flex items-center justify-between p-3">
-                  <div>
-                    <p className="font-medium">{t.title}</p>
-                    <p className="text-xs text-gray-500">
-                      {t.category?.name} · {t.date}
-                    </p>
-                  </div>
-                  <span
-                    className={`font-semibold ${
-                      t.type === 'income' ? 'text-green-600' : 'text-red-600'
-                    }`}
-                  >
-                    {t.type === 'income' ? '+' : '-'} {formatRupiah(t.amount)}
-                  </span>
-                </li>
-              ))}
+            <ul className="mt-3 divide-y divide-slate-100 overflow-hidden rounded-2xl bg-white shadow-sm">
+              {data.recent_transactions.map((t) => {
+                const isIncome = t.type === 'income'
+                return (
+                  <li key={t.id} className="flex items-center gap-3 p-4">
+                    <span
+                      className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${
+                        isIncome
+                          ? 'bg-green-100 text-green-600'
+                          : 'bg-red-100 text-red-600'
+                      }`}
+                    >
+                      {isIncome ? (
+                        <ArrowDownLeft size={18} />
+                      ) : (
+                        <ArrowUpRight size={18} />
+                      )}
+                    </span>
+
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-medium">{t.title}</p>
+                      <p className="text-xs text-slate-500">
+                        {t.category?.name} · {t.date}
+                      </p>
+                    </div>
+
+                    <span
+                      className={`whitespace-nowrap text-sm font-semibold ${
+                        isIncome ? 'text-green-600' : 'text-red-600'
+                      }`}
+                    >
+                      {isIncome ? '+' : '-'} {formatRupiah(t.amount)}
+                    </span>
+                  </li>
+                )
+              })}
             </ul>
           )}
         </>

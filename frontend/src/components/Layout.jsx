@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   LogOut,
   PieChart,
+  Settings,
   Tags,
   Target,
 } from 'lucide-react'
@@ -89,6 +90,13 @@ export default function Layout() {
               <span className="hidden text-sm font-medium sm:inline">
                 {user.name}
               </span>
+            </Link>
+            <Link
+              to="/settings"
+              title="Settings"
+              className="grid h-9 w-9 place-items-center rounded-full text-slate-500 hover:bg-slate-100"
+            >
+              <Settings size={18} />
             </Link>
             <button
               onClick={handleLogout}
