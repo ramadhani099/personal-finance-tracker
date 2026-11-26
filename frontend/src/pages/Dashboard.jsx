@@ -85,7 +85,7 @@ export default function Dashboard() {
       </div>
 
       {error && (
-        <p className="mt-4 rounded-xl bg-red-100 p-3 text-sm text-red-700">
+        <p className="mt-4 rounded-xl bg-loss/15 p-3 text-sm text-loss">
           {error}
         </p>
       )}
@@ -126,15 +126,15 @@ export default function Dashboard() {
               icon={TrendingUp}
               label="Pemasukan"
               value={data.summary.income}
-              iconClass="bg-green-100 text-green-600"
-              valueClass="text-green-600"
+              iconClass="bg-gain/15 text-gain"
+              valueClass="text-gain"
             />
             <MiniCard
               icon={TrendingDown}
               label="Pengeluaran"
               value={data.summary.expense}
-              iconClass="bg-red-100 text-red-600"
-              valueClass="text-red-600"
+              iconClass="bg-loss/15 text-loss"
+              valueClass="text-loss"
             />
           </div>
 
@@ -159,8 +159,8 @@ export default function Dashboard() {
                     <span
                       className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${
                         isIncome
-                          ? 'bg-green-100 text-green-600'
-                          : 'bg-red-100 text-red-600'
+                          ? 'bg-gain/15 text-gain'
+                          : 'bg-loss/15 text-loss'
                       }`}
                     >
                       {isIncome ? (
@@ -179,7 +179,7 @@ export default function Dashboard() {
 
                     <span
                       className={`whitespace-nowrap text-sm font-semibold ${
-                        isIncome ? 'text-green-600' : 'text-red-600'
+                        isIncome ? 'text-gain' : 'text-loss'
                       }`}
                     >
                       {isIncome ? '+' : '-'} {formatRupiah(t.amount)}

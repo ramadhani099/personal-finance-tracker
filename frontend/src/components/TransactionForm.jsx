@@ -5,7 +5,7 @@ const today = () => new Date().toLocaleDateString('en-CA') // format YYYY-MM-DD
 
 function FieldError({ messages }) {
   if (!messages) return null
-  return <p className="mt-1 text-sm text-red-600">{messages[0]}</p>
+  return <p className="mt-1 text-sm text-loss">{messages[0]}</p>
 }
 
 export default function TransactionForm({ transaction, onSuccess, onCancel }) {
@@ -75,7 +75,7 @@ export default function TransactionForm({ transaction, onSuccess, onCancel }) {
       </h2>
 
       {message && (
-        <p className="rounded bg-red-100 p-2 text-sm text-red-700">{message}</p>
+        <p className="rounded bg-loss/15 p-2 text-sm text-loss">{message}</p>
       )}
 
       <div>

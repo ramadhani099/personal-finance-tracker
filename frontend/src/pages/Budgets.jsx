@@ -143,7 +143,7 @@ export default function Budgets() {
                 </h2>
 
                 {message && (
-                    <p className="rounded bg-red-100 p-2 text-sm text-red-700">{message}</p>
+                    <p className="rounded bg-loss/15 p-2 text-sm text-loss">{message}</p>
                 )}
 
                 <div>
@@ -161,7 +161,7 @@ export default function Budgets() {
                         ))}
                     </select>
                     {formErrors.category_id && (
-                        <p className="mt-1 text-sm text-red-600">{formErrors.category_id[0]}</p>
+                        <p className="mt-1 text-sm text-loss">{formErrors.category_id[0]}</p>
                     )}
                 </div>
 
@@ -175,7 +175,7 @@ export default function Budgets() {
                         className={inputClass}
                     />
                     {formErrors.amount && (
-                        <p className="mt-1 text-sm text-red-600">{formErrors.amount[0]}</p>
+                        <p className="mt-1 text-sm text-loss">{formErrors.amount[0]}</p>
                     )}
                 </div>
 
@@ -189,7 +189,7 @@ export default function Budgets() {
             </form>
 
             {error && (
-                <p className="mt-4 rounded bg-red-100 p-2 text-sm text-red-700">{error}</p>
+                <p className="mt-4 rounded bg-loss/15 p-2 text-sm text-loss">{error}</p>
             )}
 
             {loading && <p className="mt-4 text-muted">Memuat...</p>}
@@ -213,7 +213,7 @@ export default function Budgets() {
                                     </button>
                                     <button
                                         onClick={() => handleDelete(b)}
-                                        className="text-sm text-red-600 underline"
+                                        className="text-sm text-loss underline"
                                     >
                                         Hapus
                                     </button>
@@ -232,7 +232,7 @@ export default function Budgets() {
                                     {formatRupiah(b.spent)} dari {formatRupiah(b.amount)} (
                                     {b.percentage}%)
                                 </span>
-                                <span className={b.remaining < 0 ? 'text-red-600' : ''}>
+                                <span className={b.remaining < 0 ? 'text-loss' : ''}>
                                     {b.remaining < 0 ? 'Lebih ' : 'Sisa '}
                                     {formatRupiah(Math.abs(b.remaining))}
                                 </span>

@@ -216,7 +216,7 @@ export default function Transactions() {
       )}
 
       {error && (
-        <p className="mt-4 rounded bg-red-100 p-2 text-sm text-red-700">
+        <p className="mt-4 rounded bg-loss/15 p-2 text-sm text-loss">
           {error}
         </p>
       )}
@@ -262,7 +262,7 @@ export default function Transactions() {
                     </td>
                     <td
                       className={`p-2 text-right font-semibold whitespace-nowrap ${
-                        t.type === 'income' ? 'text-green-600' : 'text-red-600'
+                        t.type === 'income' ? 'text-gain' : 'text-loss'
                       }`}
                     >
                       {t.type === 'income' ? '+' : '-'} {formatRupiah(t.amount)}
@@ -279,7 +279,7 @@ export default function Transactions() {
                       </button>
                       <button
                         onClick={() => handleDelete(t)}
-                        className="text-sm text-red-600 underline"
+                        className="text-sm text-loss underline"
                       >
                         Hapus
                       </button>

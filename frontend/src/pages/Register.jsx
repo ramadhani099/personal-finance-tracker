@@ -41,7 +41,7 @@ export default function Register() {
 
       <form onSubmit={handleSubmit} className="mt-4 space-y-3">
         {message && (
-          <p className="rounded bg-red-100 p-2 text-sm text-red-700">{message}</p>
+          <p className="rounded bg-loss/15 p-2 text-sm text-loss">{message}</p>
         )}
 
         <div>
@@ -53,7 +53,7 @@ export default function Register() {
             className="w-full rounded border border-line p-2"
           />
           {errors.name && (
-            <p className="mt-1 text-sm text-red-600">{errors.name[0]}</p>
+            <p className="mt-1 text-sm text-loss">{errors.name[0]}</p>
           )}
         </div>
 
@@ -67,7 +67,7 @@ export default function Register() {
             className="w-full rounded border border-line p-2"
           />
           {errors.email && (
-            <p className="mt-1 text-sm text-red-600">{errors.email[0]}</p>
+            <p className="mt-1 text-sm text-loss">{errors.email[0]}</p>
           )}
         </div>
 
@@ -81,7 +81,7 @@ export default function Register() {
             className="w-full rounded border border-line p-2"
           />
           {errors.password && (
-            <p className="mt-1 text-sm text-red-600">{errors.password[0]}</p>
+            <p className="mt-1 text-sm text-loss">{errors.password[0]}</p>
           )}
         </div>
 

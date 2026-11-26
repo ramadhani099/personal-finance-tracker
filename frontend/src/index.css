@@ -13,6 +13,8 @@
   --brand-100: #e7deff;
   --brand-700: #5a37d6;
   --glow: rgba(124, 92, 252, 0.1);
+  --gain: #16a34a;
+  --loss: #dc2626;
 }
 
 .dark {
@@ -27,6 +29,8 @@
   --brand-100: #3a2d6e;
   --brand-700: #a78bfa;
   --glow: rgba(124, 92, 252, 0.22);
+  --gain: #b6f23a;
+  --loss: #ff6b7a;
 }
 
 @theme inline {
@@ -39,6 +43,8 @@
   --color-brand-50: var(--brand-50);
   --color-brand-100: var(--brand-100);
   --color-brand-700: var(--brand-700);
+  --color-gain: var(--gain);
+  --color-loss: var(--loss);
 }
 
 @theme {

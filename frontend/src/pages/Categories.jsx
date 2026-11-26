@@ -8,13 +8,13 @@ const groups = [
     type: 'income',
     label: 'Pemasukan',
     border: 'border-green-500',
-    text: 'text-green-700',
+    text: 'text-gain',
   },
   {
     type: 'expense',
     label: 'Pengeluaran',
     border: 'border-red-500',
-    text: 'text-red-700',
+    text: 'text-loss',
   },
 ]
 
@@ -155,15 +155,15 @@ export default function Categories() {
         </div>
 
         {formErrors.name && (
-          <p className="mt-2 text-sm text-red-600">{formErrors.name[0]}</p>
+          <p className="mt-2 text-sm text-loss">{formErrors.name[0]}</p>
         )}
         {formErrors.type && (
-          <p className="mt-2 text-sm text-red-600">{formErrors.type[0]}</p>
+          <p className="mt-2 text-sm text-loss">{formErrors.type[0]}</p>
         )}
       </form>
 
       {error && (
-        <p className="mt-4 rounded bg-red-100 p-2 text-sm text-red-700">{error}</p>
+        <p className="mt-4 rounded bg-loss/15 p-2 text-sm text-loss">{error}</p>
       )}
 
       {loading && <p className="mt-4 text-muted">Memuat...</p>}
@@ -216,7 +216,7 @@ export default function Categories() {
                             onClick={() => handleDelete(c)}
                             title="Hapus"
                             aria-label={`Hapus ${c.name}`}
-                            className="rounded p-1 text-muted hover:bg-soft hover:text-red-600"
+                            className="rounded p-1 text-muted hover:bg-soft hover:text-loss"
                           >
                             <Trash2 size={16} />
                           </button>

@@ -33,12 +33,12 @@ export default function Login() {
 
       <form onSubmit={handleSubmit} className="mt-4 space-y-3">
         {location.state?.message && (
-         <p className="rounded bg-green-100 p-2 text-sm text-green-700">
+         <p className="rounded bg-gain/15 p-2 text-sm text-gain">
         {location.state.message}
          </p>
         )}
         {error && (
-          <p className="rounded bg-red-100 p-2 text-sm text-red-700">{error}</p>
+          <p className="rounded bg-loss/15 p-2 text-sm text-loss">{error}</p>
         )}
 
         <input

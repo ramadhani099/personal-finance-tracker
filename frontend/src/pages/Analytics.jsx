@@ -76,7 +76,7 @@ export default function Analytics() {
       </div>
 
       {error && (
-        <p className="mt-4 rounded bg-red-100 p-2 text-sm text-red-700">
+        <p className="mt-4 rounded bg-loss/15 p-2 text-sm text-loss">
           {error}
         </p>
       )}

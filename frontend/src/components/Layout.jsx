@@ -99,7 +99,7 @@ export default function Layout() {
           <button
             onClick={handleLogout}
             disabled={loggingOut}
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-red-500/10 hover:text-red-500 disabled:opacity-50"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-red-500/10 hover:text-loss disabled:opacity-50"
           >
             <LogOut size={18} />
             Log out
@@ -124,7 +124,7 @@ export default function Layout() {
               onClick={handleLogout}
               disabled={loggingOut}
               title="Log out"
-              className="grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-red-500/10 hover:text-red-500 disabled:opacity-50"
+              className="grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-red-500/10 hover:text-loss disabled:opacity-50"
             >
               <LogOut size={18} />
             </button>
