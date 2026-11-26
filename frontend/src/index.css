@@ -12,10 +12,11 @@
   --brand-50: #f3efff;
   --brand-100: #e7deff;
   --brand-700: #5a37d6;
+  --glow: rgba(124, 92, 252, 0.1);
 }
 
 .dark {
-    color-scheme: dark;
+  color-scheme: dark;
   --page: #0f0b1f;
   --surface: #1a1433;
   --ink: #f1f5f9;
@@ -25,6 +26,7 @@
   --brand-50: #2a2150;
   --brand-100: #3a2d6e;
   --brand-700: #a78bfa;
+  --glow: rgba(124, 92, 252, 0.22);
 }
 
 @theme inline {
@@ -42,9 +44,22 @@
 @theme {
   --color-brand-500: #7c5cfc;
   --color-brand-600: #6a47f0;
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before {
+    border-color: var(--line);
+  }
 }
 
 body {
   background-color: var(--page);
+  background-image:
+    radial-gradient(60rem 30rem at 15% -10%, var(--glow), transparent 60%),
+    radial-gradient(40rem 25rem at 100% 0%, var(--glow), transparent 55%);
+  background-attachment: fixed;
   color: var(--ink);
 }

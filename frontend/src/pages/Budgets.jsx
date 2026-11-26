@@ -136,7 +136,7 @@ export default function Budgets() {
 
             <form
                 onSubmit={handleSubmit}
-                className="mt-4 space-y-3 rounded bg-surface p-4 shadow"
+                className="mt-4 space-y-3 rounded border bg-surface p-4 shadow"
             >
                 <h2 className="font-semibold">
                     Tambah Budget ({monthNames[month - 1]} {year})
@@ -201,7 +201,7 @@ export default function Budgets() {
             {!loading && budgets.length > 0 && (
                 <ul className="mt-4 space-y-3">
                     {budgets.map((b) => (
-                        <li key={b.id} className="rounded bg-surface p-4 shadow">
+                        <li key={b.id} className="rounded border bg-surface p-4 shadow">
                             <div className="flex items-center justify-between">
                                 <span className="font-medium">{b.category?.name}</span>
                                 <div className="flex gap-3">

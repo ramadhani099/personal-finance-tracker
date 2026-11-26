@@ -122,7 +122,7 @@ export default function Categories() {
 
       <form
         onSubmit={handleSubmit}
-        className="mt-4 rounded bg-surface p-4 shadow"
+        className="mt-4 rounded border bg-surface p-4 shadow"
       >
         <h2 className="font-semibold">Tambah Kategori</h2>
 

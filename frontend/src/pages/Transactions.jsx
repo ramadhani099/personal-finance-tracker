@@ -240,7 +240,7 @@ export default function Transactions() {
       {!loading && transactions.length > 0 && (
         <>
           <div className="mt-4 overflow-x-auto">
-            <table className="w-full border-collapse overflow-hidden rounded bg-surface text-left text-sm shadow">
+            <table className="w-full border-collapse overflow-hidden rounded border bg-surface text-left text-sm shadow">
               <thead className="bg-soft">
                 <tr>
                   <th className="p-2">Tanggal</th>

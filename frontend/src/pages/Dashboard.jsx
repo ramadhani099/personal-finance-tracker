@@ -21,7 +21,7 @@ function SkeletonBlock({ className }) {
 
 function MiniCard({ icon: Icon, label, value, iconClass, valueClass }) {
   return (
-    <div className="rounded-2xl bg-surface p-4 shadow-sm">
+    <div className="rounded-2xl border bg-surface p-4 shadow-sm">
       <span
         className={`grid h-9 w-9 place-items-center rounded-full ${iconClass}`}
       >
@@ -107,15 +107,15 @@ export default function Dashboard() {
 
       {!loading && data && (
         <>
-          <div className="relative mt-5 overflow-hidden rounded-3xl bg-gradient-to-br from-brand-500 to-brand-700 p-6 text-white shadow-lg">
-            <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-surface/10" />
-            <div className="absolute -bottom-12 right-16 h-32 w-32 rounded-full bg-surface/10" />
+          <div className="relative mt-5 overflow-hidden rounded-3xl bg-gradient-to-br from-brand-500 to-brand-700 p-6 text-white shadow-xl shadow-brand-500/30 ring-1 ring-white/20">
+            <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full border bg-surface/10" />
+            <div className="absolute -bottom-12 right-16 h-32 w-32 rounded-full border bg-surface/10" />
 
             <p className="relative text-sm text-white/80">Saldo Total</p>
             <p className="relative mt-1 text-3xl font-bold sm:text-4xl">
               {formatRupiah(data.total_balance)}
             </p>
-            <p className="relative mt-4 inline-block rounded-full bg-surface/20 px-3 py-1 text-xs font-medium">
+            <p className="relative mt-4 inline-block rounded-full border bg-surface/20 px-3 py-1 text-xs font-medium">
               {data.summary.balance < 0 ? '-' : '+'}{' '}
               {formatRupiah(Math.abs(data.summary.balance))} bulan ini
             </p>
@@ -151,7 +151,7 @@ export default function Dashboard() {
           {data.recent_transactions.length === 0 ? (
             <p className="mt-2 text-muted">Belum ada transaksi.</p>
           ) : (
-            <ul className="mt-3 divide-y divide-line overflow-hidden rounded-2xl bg-surface shadow-sm">
+            <ul className="mt-3 divide-y divide-line overflow-hidden rounded-2xl border bg-surface shadow-sm">
               {data.recent_transactions.map((t) => {
                 const isIncome = t.type === 'income'
                 return (

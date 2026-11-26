@@ -66,7 +66,7 @@ export default function Layout() {
   }
 
   return (
-    <div className="min-h-screen bg-page text-ink">
+    <div className="min-h-screen text-ink">
       {/* Sidebar: hanya layar lebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-surface p-4 lg:flex">
         <div className="px-2">

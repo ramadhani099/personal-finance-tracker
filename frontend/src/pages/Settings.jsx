@@ -1,173 +1,193 @@
-import { useState } from 'react'
-import toast from 'react-hot-toast'
-import api from '../services/api'
+import { useState } from 'react';
+import { User, Mail, Lock, ChevronRight, ArrowLeft } from 'lucide-react';
+import toast from 'react-hot-toast';
+import api from '../services/api';
 
-function getStoredUser() {
-  try {
-    return JSON.parse(localStorage.getItem('user')) || {}
-  } catch {
-    return {}
-  }
-}
+const menus = [
+  { key: 'name', icon: User, title: 'Nama', desc: 'Ubah nama tampilan kamu' },
+  { key: 'email', icon: Mail, title: 'Email', desc: 'Ubah alamat email untuk login' },
+  { key: 'password', icon: Lock, title: 'Password', desc: 'Ganti password akun kamu' },
+];
 
-function Field({ label, type = 'text', value, onChange, error }) {
+function Field({ label, error, ...props }) {
   return (
     <div>
-      <label className="block text-sm font-medium">{label}</label>
+      <label className="mb-1 block text-sm font-medium">{label}</label>
       <input
-        type={type}
-        value={value}
-        onChange={onChange}
-        className="mt-1 w-full rounded border p-2"
+        {...props}
+        className="w-full rounded-xl border bg-surface px-3 py-2.5 outline-none focus:ring-2 focus:ring-brand-500"
       />
-      {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-1 text-sm text-red-500">{error}</p>}
     </div>
-  )
+  );
+}
+
+function SubmitButton({ saving, children }) {
+  return (
+    <button
+      type="submit"
+      disabled={saving}
+      className="w-full rounded-xl bg-brand-600 py-2.5 font-medium text-white shadow-lg shadow-brand-500/30 hover:bg-brand-500 disabled:opacity-60"
+    >
+      {saving ? 'Menyimpan...' : children}
+    </button>
+  );
+}
+
+function ProfileForm({ field }) {
+  const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('user') || '{}'));
+  const [value, setValue] = useState(user[field] || '');
+  const [errors, setErrors] = useState({});
+  const [saving, setSaving] = useState(false);
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setErrors({});
+    setSaving(true);
+    try {
+      const res = await api.put('/user', {
+        name: user.name,
+        email: user.email,
+        [field]: value,
+      });
+      localStorage.setItem('user', JSON.stringify(res.data.user));
+      setUser(res.data.user);
+      toast.success(res.data.message);
+    } catch (err) {
+      const apiErrors = err.response?.data?.errors;
+      if (apiErrors) setErrors(apiErrors);
+      else toast.error('Terjadi kesalahan, coba lagi');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <Field
+        label={field === 'name' ? 'Nama baru' : 'Email baru'}
+        type={field === 'email' ? 'email' : 'text'}
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        error={errors[field]?.[0]}
+        required
+      />
+      <SubmitButton saving={saving}>Simpan</SubmitButton>
+    </form>
+  );
+}
+
+function PasswordForm() {
+  const empty = { current_password: '', password: '', password_confirmation: '' };
+  const [form, setForm] = useState(empty);
+  const [errors, setErrors] = useState({});
+  const [saving, setSaving] = useState(false);
+
+  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setErrors({});
+    setSaving(true);
+    try {
+      const res = await api.put('/user/password', form);
+      toast.success(res.data.message);
+      setForm(empty);
+    } catch (err) {
+      const apiErrors = err.response?.data?.errors;
+      if (apiErrors) setErrors(apiErrors);
+      else toast.error('Terjadi kesalahan, coba lagi');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <Field
+        label="Password lama"
+        type="password"
+        value={form.current_password}
+        onChange={set('current_password')}
+        error={errors.current_password?.[0]}
+        required
+      />
+      <Field
+        label="Password baru (minimal 8 karakter)"
+        type="password"
+        value={form.password}
+        onChange={set('password')}
+        error={errors.password?.[0]}
+        required
+      />
+      <Field
+        label="Ulangi password baru"
+        type="password"
+        value={form.password_confirmation}
+        onChange={set('password_confirmation')}
+        required
+      />
+      <SubmitButton saving={saving}>Ganti Password</SubmitButton>
+    </form>
+  );
 }
 
 export default function Settings() {
-  const [user] = useState(getStoredUser)
+  const [active, setActive] = useState(null);
+  const user = JSON.parse(localStorage.getItem('user') || '{}');
+  const current = menus.find((m) => m.key === active);
 
-  const [name, setName] = useState(user.name || '')
-  const [email, setEmail] = useState(user.email || '')
-  const [profileErrors, setProfileErrors] = useState({})
-  const [profileLoading, setProfileLoading] = useState(false)
-
-  const emptyPasswords = {
-    current_password: '',
-    password: '',
-    password_confirmation: '',
+  if (current) {
+    return (
+      <div className="mx-auto max-w-lg">
+        <button
+          onClick={() => setActive(null)}
+          className="mb-4 flex items-center gap-2 text-sm text-muted hover:text-ink"
+        >
+          <ArrowLeft size={18} /> Kembali
+        </button>
+        <h1 className="text-2xl font-bold">{current.title}</h1>
+        <p className="mb-5 text-sm text-muted">{current.desc}</p>
+        <div className="rounded-2xl border bg-surface p-5">
+          {active === 'password' ? <PasswordForm /> : <ProfileForm field={active} />}
+        </div>
+      </div>
+    );
   }
-  const [passwords, setPasswords] = useState(emptyPasswords)
-  const [passwordErrors, setPasswordErrors] = useState({})
-  const [passwordLoading, setPasswordLoading] = useState(false)
-
-  const handleProfile = async (e) => {
-    e.preventDefault()
-    setProfileLoading(true)
-    setProfileErrors({})
-
-    try {
-      const res = await api.put('/user', { name, email })
-      localStorage.setItem('user', JSON.stringify(res.data.user))
-      toast.success(res.data.message)
-    } catch (err) {
-      if (err.response?.status === 422) {
-        setProfileErrors(err.response.data.errors || {})
-      } else {
-        setProfileErrors({ general: ['Terjadi kesalahan, coba lagi'] })
-      }
-    } finally {
-      setProfileLoading(false)
-    }
-  }
-
-  const handlePassword = async (e) => {
-    e.preventDefault()
-    setPasswordLoading(true)
-    setPasswordErrors({})
-
-    try {
-      const res = await api.put('/user/password', passwords)
-      toast.success(res.data.message)
-      setPasswords(emptyPasswords)
-    } catch (err) {
-      if (err.response?.status === 422) {
-        setPasswordErrors(err.response.data.errors || {})
-      } else {
-        setPasswordErrors({ general: ['Terjadi kesalahan, coba lagi'] })
-      }
-    } finally {
-      setPasswordLoading(false)
-    }
-  }
-
-  const setPasswordField = (key) => (e) =>
-    setPasswords({ ...passwords, [key]: e.target.value })
 
   return (
-    <div>
+    <div className="mx-auto max-w-lg">
       <h1 className="text-2xl font-bold">Settings</h1>
-      <p className="mt-1 text-sm text-muted">
-        Atur profil dan keamanan akun kamu.
-      </p>
+      <p className="mb-5 text-sm text-muted">Atur profil dan keamanan akun kamu.</p>
 
-      <form
-        onSubmit={handleProfile}
-        className="mt-6 max-w-md space-y-4 rounded bg-surface p-4 shadow"
-      >
-        <h2 className="text-lg font-semibold">Profil</h2>
+      <div className="mb-5 flex items-center gap-4 rounded-2xl border bg-surface p-5">
+        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-100 text-xl font-bold text-brand-700">
+          {(user.name || '?').charAt(0).toUpperCase()}
+        </div>
+        <div className="min-w-0">
+          <p className="truncate font-semibold">{user.name}</p>
+          <p className="truncate text-sm text-muted">{user.email}</p>
+        </div>
+      </div>
 
-        {profileErrors.general && (
-          <p className="rounded bg-red-100 p-2 text-sm text-red-700">
-            {profileErrors.general[0]}
-          </p>
-        )}
-
-        <Field
-          label="Nama"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          error={profileErrors.name?.[0]}
-        />
-        <Field
-          label="Email"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          error={profileErrors.email?.[0]}
-        />
-
-        <button
-          type="submit"
-          disabled={profileLoading}
-          className="rounded bg-brand-600 px-4 py-2 text-white disabled:opacity-50"
-        >
-          {profileLoading ? 'Menyimpan...' : 'Simpan Profil'}
-        </button>
-      </form>
-
-      <form
-        onSubmit={handlePassword}
-        className="mt-6 max-w-md space-y-4 rounded bg-surface p-4 shadow"
-      >
-        <h2 className="text-lg font-semibold">Ganti Password</h2>
-
-        {passwordErrors.general && (
-          <p className="rounded bg-red-100 p-2 text-sm text-red-700">
-            {passwordErrors.general[0]}
-          </p>
-        )}
-
-        <Field
-          label="Password lama"
-          type="password"
-          value={passwords.current_password}
-          onChange={setPasswordField('current_password')}
-          error={passwordErrors.current_password?.[0]}
-        />
-        <Field
-          label="Password baru (minimal 8 karakter)"
-          type="password"
-          value={passwords.password}
-          onChange={setPasswordField('password')}
-          error={passwordErrors.password?.[0]}
-        />
-        <Field
-          label="Ulangi password baru"
-          type="password"
-          value={passwords.password_confirmation}
-          onChange={setPasswordField('password_confirmation')}
-        />
-
-        <button
-          type="submit"
-          disabled={passwordLoading}
-          className="rounded bg-brand-600 px-4 py-2 text-white disabled:opacity-50"
-        >
-          {passwordLoading ? 'Menyimpan...' : 'Ganti Password'}
-        </button>
-      </form>
+      <div className="divide-y overflow-hidden rounded-2xl border bg-surface">
+        {menus.map(({ key, icon: Icon, title, desc }) => (
+          <button
+            key={key}
+            onClick={() => setActive(key)}
+            className="flex w-full items-center gap-4 p-4 text-left hover:bg-soft"
+          >
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+              <Icon size={20} />
+            </span>
+            <span className="flex-1">
+              <span className="block font-medium">{title}</span>
+              <span className="block text-sm text-muted">{desc}</span>
+            </span>
+            <ChevronRight size={18} className="text-muted" />
+          </button>
+        ))}
+      </div>
     </div>
-  )
+  );
 }
