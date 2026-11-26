@@ -28,6 +28,25 @@ function getUser() {
   }
 }
 
+const sideLink = ({ isActive }) =>
+  `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+    isActive ? 'bg-brand-50 text-brand-700' : 'text-muted hover:bg-soft'
+  }`
+
+function Logo() {
+  return (
+    <Link
+      to="/dashboard"
+      className="flex items-center gap-2 font-bold text-brand-700"
+    >
+      <span className="grid h-8 w-8 place-items-center rounded-xl bg-brand-600 text-white">
+        F
+      </span>
+      <span className="whitespace-nowrap">Finance Tracker</span>
+    </Link>
+  )
+}
+
 export default function Layout() {
   const navigate = useNavigate()
   const user = getUser()
@@ -48,53 +67,52 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen bg-page text-ink">
-      <header className="sticky top-0 z-20 border-b border-line bg-surface/90 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
-          <Link
-            to="/dashboard"
-            className="flex items-center gap-2 font-bold text-brand-700"
+      {/* Sidebar: hanya layar lebar */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-surface p-4 lg:flex">
+        <div className="px-2">
+          <Logo />
+        </div>
+
+        <div className="mt-6 flex flex-col items-center rounded-2xl bg-soft p-4 text-center">
+          <span className="grid h-14 w-14 place-items-center rounded-full bg-brand-100 text-xl font-semibold text-brand-700">
+            {initial}
+          </span>
+          <p className="mt-2 max-w-full truncate font-semibold">{user.name}</p>
+          <p className="max-w-full truncate text-xs text-muted">{user.email}</p>
+        </div>
+
+        <nav className="mt-6 flex-1 space-y-1">
+          {links.map(({ to, label, icon: Icon }) => (
+            <NavLink key={to} to={to} className={sideLink}>
+              <Icon size={18} />
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="space-y-1 border-t border-line pt-4">
+          <ThemeToggle withLabel />
+          <NavLink to="/settings" className={sideLink}>
+            <Settings size={18} />
+            Settings
+          </NavLink>
+          <button
+            onClick={handleLogout}
+            disabled={loggingOut}
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-red-500/10 hover:text-red-500 disabled:opacity-50"
           >
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-brand-600 text-white">
-              F
-            </span>
-            <span className="whitespace-nowrap">Finance Tracker</span>
-          </Link>
+            <LogOut size={18} />
+            Logout
+          </button>
+        </div>
+      </aside>
 
-          <nav className="hidden items-center gap-1 md:flex">
-            {links.map(({ to, label, icon: Icon }) => (
-              <NavLink
-                key={to}
-                to={to}
-                className={({ isActive }) =>
-                  `flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition ${
-                    isActive
-                      ? 'bg-brand-50 text-brand-700'
-                      : 'text-muted hover:bg-soft'
-                  }`
-                }
-              >
-                <Icon size={16} />
-                {label}
-              </NavLink>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-2">
-            <Link
-              to="/settings"
-              title="Settings"
-              className="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 hover:bg-soft"
-            >
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700">
-                {initial}
-              </span>
-              <span className="hidden text-sm font-medium sm:inline">
-                {user.name}
-              </span>
-            </Link>
-
+      {/* Header atas: hanya HP dan tablet */}
+      <header className="sticky top-0 z-20 border-b border-line bg-surface/90 backdrop-blur lg:hidden">
+        <div className="flex items-center justify-between gap-4 px-4 py-3">
+          <Logo />
+          <div className="flex items-center gap-1">
             <ThemeToggle />
-
             <Link
               to="/settings"
               title="Settings"
@@ -106,7 +124,7 @@ export default function Layout() {
               onClick={handleLogout}
               disabled={loggingOut}
               title="Logout"
-              className="grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+              className="grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-red-500/10 hover:text-red-500 disabled:opacity-50"
             >
               <LogOut size={18} />
             </button>
@@ -114,11 +132,14 @@ export default function Layout() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 pb-28 pt-6 md:pb-10">
-        <Outlet />
-      </main>
+      <div className="lg:pl-64">
+        <main className="mx-auto max-w-5xl px-4 pb-28 pt-6 lg:px-8 lg:pb-10 lg:pt-8">
+          <Outlet />
+        </main>
+      </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface md:hidden">
+      {/* Bar bawah: hanya HP dan tablet */}
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface lg:hidden">
         <ul className="mx-auto flex max-w-md justify-around px-2 py-2">
           {links.map(({ to, short, icon: Icon }) => (
             <li key={to}>
