@@ -46,7 +46,7 @@ export default function Login() {
           placeholder="Email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full rounded border border-gray-300 p-2"
+          className="w-full rounded border border-line p-2"
           required
         />
 
@@ -55,7 +55,7 @@ export default function Login() {
           placeholder="Password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full rounded border border-gray-300 p-2"
+          className="w-full rounded border border-line p-2"
           required
         />
 

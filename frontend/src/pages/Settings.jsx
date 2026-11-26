@@ -88,13 +88,13 @@ export default function Settings() {
   return (
     <div>
       <h1 className="text-2xl font-bold">Settings</h1>
-      <p className="mt-1 text-sm text-gray-600">
+      <p className="mt-1 text-sm text-muted">
         Atur profil dan keamanan akun kamu.
       </p>
 
       <form
         onSubmit={handleProfile}
-        className="mt-6 max-w-md space-y-4 rounded bg-white p-4 shadow"
+        className="mt-6 max-w-md space-y-4 rounded bg-surface p-4 shadow"
       >
         <h2 className="text-lg font-semibold">Profil</h2>
 
@@ -129,7 +129,7 @@ export default function Settings() {
 
       <form
         onSubmit={handlePassword}
-        className="mt-6 max-w-md space-y-4 rounded bg-white p-4 shadow"
+        className="mt-6 max-w-md space-y-4 rounded bg-surface p-4 shadow"
       >
         <h2 className="text-lg font-semibold">Ganti Password</h2>
 

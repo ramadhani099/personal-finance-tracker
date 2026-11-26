@@ -50,7 +50,7 @@ export default function Register() {
             placeholder="Nama"
             value={form.name}
             onChange={handleChange}
-            className="w-full rounded border border-gray-300 p-2"
+            className="w-full rounded border border-line p-2"
           />
           {errors.name && (
             <p className="mt-1 text-sm text-red-600">{errors.name[0]}</p>
@@ -64,7 +64,7 @@ export default function Register() {
             placeholder="Email"
             value={form.email}
             onChange={handleChange}
-            className="w-full rounded border border-gray-300 p-2"
+            className="w-full rounded border border-line p-2"
           />
           {errors.email && (
             <p className="mt-1 text-sm text-red-600">{errors.email[0]}</p>
@@ -78,7 +78,7 @@ export default function Register() {
             placeholder="Password (minimal 8 karakter)"
             value={form.password}
             onChange={handleChange}
-            className="w-full rounded border border-gray-300 p-2"
+            className="w-full rounded border border-line p-2"
           />
           {errors.password && (
             <p className="mt-1 text-sm text-red-600">{errors.password[0]}</p>

@@ -10,6 +10,7 @@ import {
   Target,
 } from 'lucide-react'
 import api from '../services/api'
+import ThemeToggle from './ThemeToggle'
 
 const links = [
   { to: '/dashboard', label: 'Dashboard', short: 'Home', icon: LayoutDashboard },
@@ -46,8 +47,8 @@ export default function Layout() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
+    <div className="min-h-screen bg-page text-ink">
+      <header className="sticky top-0 z-20 border-b border-line bg-surface/90 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
           <Link
             to="/dashboard"
@@ -68,7 +69,7 @@ export default function Layout() {
                   `flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition ${
                     isActive
                       ? 'bg-brand-50 text-brand-700'
-                      : 'text-slate-500 hover:bg-slate-100'
+                      : 'text-muted hover:bg-soft'
                   }`
                 }
               >
@@ -82,7 +83,7 @@ export default function Layout() {
             <Link
               to="/settings"
               title="Settings"
-              className="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 hover:bg-slate-100"
+              className="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 hover:bg-soft"
             >
               <span className="grid h-8 w-8 place-items-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700">
                 {initial}
@@ -91,10 +92,13 @@ export default function Layout() {
                 {user.name}
               </span>
             </Link>
+
+            <ThemeToggle />
+
             <Link
               to="/settings"
               title="Settings"
-              className="grid h-9 w-9 place-items-center rounded-full text-slate-500 hover:bg-slate-100"
+              className="grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-soft"
             >
               <Settings size={18} />
             </Link>
@@ -102,7 +106,7 @@ export default function Layout() {
               onClick={handleLogout}
               disabled={loggingOut}
               title="Logout"
-              className="grid h-9 w-9 place-items-center rounded-full text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+              className="grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
             >
               <LogOut size={18} />
             </button>
@@ -114,7 +118,7 @@ export default function Layout() {
         <Outlet />
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface md:hidden">
         <ul className="mx-auto flex max-w-md justify-around px-2 py-2">
           {links.map(({ to, short, icon: Icon }) => (
             <li key={to}>
@@ -122,7 +126,7 @@ export default function Layout() {
                 to={to}
                 className={({ isActive }) =>
                   `flex flex-col items-center gap-1 rounded-xl px-3 py-1 text-[11px] font-medium ${
-                    isActive ? 'text-brand-600' : 'text-slate-400'
+                    isActive ? 'text-brand-600' : 'text-muted'
                   }`
                 }
               >

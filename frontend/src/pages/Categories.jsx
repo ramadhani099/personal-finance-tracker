@@ -109,12 +109,12 @@ export default function Categories() {
     }
   }
 
-    const inputClass = 'w-full rounded border border-gray-300 p-2'
+    const inputClass = 'w-full rounded border border-line p-2'
 
   return (
     <div>
       <h1 className="text-2xl font-bold">Categories</h1>
-      <p className="mt-1 text-sm text-gray-600">
+      <p className="mt-1 text-sm text-muted">
         Kategori adalah label untuk mengelompokkan transaksi, misalnya "Makan"
         atau "Gaji". Kategori dipakai di halaman Transactions, Budgets, dan
         Analytics. Klik nama kategori untuk melihat transaksinya.
@@ -122,7 +122,7 @@ export default function Categories() {
 
       <form
         onSubmit={handleSubmit}
-        className="mt-4 rounded bg-white p-4 shadow"
+        className="mt-4 rounded bg-surface p-4 shadow"
       >
         <h2 className="font-semibold">Tambah Kategori</h2>
 
@@ -131,7 +131,7 @@ export default function Categories() {
             name="type"
             value={form.type}
             onChange={handleChange}
-            className="rounded border border-gray-300 p-2 sm:w-44"
+            className="rounded border border-line p-2 sm:w-44"
           >
             <option value="expense">Pengeluaran</option>
             <option value="income">Pemasukan</option>
@@ -166,7 +166,7 @@ export default function Categories() {
         <p className="mt-4 rounded bg-red-100 p-2 text-sm text-red-700">{error}</p>
       )}
 
-      {loading && <p className="mt-4 text-gray-500">Memuat...</p>}
+      {loading && <p className="mt-4 text-muted">Memuat...</p>}
 
       {!loading && (
         <div className="mt-4 grid gap-4 md:grid-cols-2">
@@ -176,17 +176,17 @@ export default function Categories() {
             return (
               <section
                 key={g.type}
-                className={`rounded border-t-4 bg-white p-4 shadow ${g.border}`}
+                className={`rounded border-t-4 bg-surface p-4 shadow ${g.border}`}
               >
                 <div className="flex items-center justify-between">
                   <h2 className={`font-semibold ${g.text}`}>{g.label}</h2>
-                  <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">
+                  <span className="rounded-full bg-soft px-2 py-0.5 text-xs text-muted">
                     {items.length} kategori
                   </span>
                 </div>
 
                 {items.length === 0 ? (
-                  <p className="mt-3 text-sm text-gray-500">
+                  <p className="mt-3 text-sm text-muted">
                     Belum ada kategori. Tambahkan lewat form di atas.
                   </p>
                 ) : (
@@ -208,7 +208,7 @@ export default function Categories() {
                             onClick={() => handleRename(c)}
                             title="Ubah nama"
                             aria-label={`Ubah nama ${c.name}`}
-                            className="rounded p-1 text-gray-500 hover:bg-gray-100 hover:text-brand-600"
+                            className="rounded p-1 text-muted hover:bg-soft hover:text-brand-600"
                           >
                             <Pencil size={16} />
                           </button>
@@ -216,7 +216,7 @@ export default function Categories() {
                             onClick={() => handleDelete(c)}
                             title="Hapus"
                             aria-label={`Hapus ${c.name}`}
-                            className="rounded p-1 text-gray-500 hover:bg-gray-100 hover:text-red-600"
+                            className="rounded p-1 text-muted hover:bg-soft hover:text-red-600"
                           >
                             <Trash2 size={16} />
                           </button>

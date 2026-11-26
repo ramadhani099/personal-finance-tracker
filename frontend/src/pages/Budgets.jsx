@@ -125,7 +125,7 @@ export default function Budgets() {
         }
     }
 
-    const inputClass = 'w-full rounded border border-gray-300 p-2'
+    const inputClass = 'w-full rounded border border-line p-2'
 
     return (
         <div>
@@ -136,7 +136,7 @@ export default function Budgets() {
 
             <form
                 onSubmit={handleSubmit}
-                className="mt-4 space-y-3 rounded bg-white p-4 shadow"
+                className="mt-4 space-y-3 rounded bg-surface p-4 shadow"
             >
                 <h2 className="font-semibold">
                     Tambah Budget ({monthNames[month - 1]} {year})
@@ -192,16 +192,16 @@ export default function Budgets() {
                 <p className="mt-4 rounded bg-red-100 p-2 text-sm text-red-700">{error}</p>
             )}
 
-            {loading && <p className="mt-4 text-gray-500">Memuat...</p>}
+            {loading && <p className="mt-4 text-muted">Memuat...</p>}
 
             {!loading && budgets.length === 0 && !error && (
-                <p className="mt-4 text-gray-500">Belum ada budget di bulan ini.</p>
+                <p className="mt-4 text-muted">Belum ada budget di bulan ini.</p>
             )}
 
             {!loading && budgets.length > 0 && (
                 <ul className="mt-4 space-y-3">
                     {budgets.map((b) => (
-                        <li key={b.id} className="rounded bg-white p-4 shadow">
+                        <li key={b.id} className="rounded bg-surface p-4 shadow">
                             <div className="flex items-center justify-between">
                                 <span className="font-medium">{b.category?.name}</span>
                                 <div className="flex gap-3">
@@ -220,14 +220,14 @@ export default function Budgets() {
                                 </div>
                             </div>
 
-                            <div className="mt-2 h-3 w-full overflow-hidden rounded bg-gray-200">
+                            <div className="mt-2 h-3 w-full overflow-hidden rounded bg-line">
                                 <div
                                     className={`h-full ${barColor(b.percentage)}`}
                                     style={{ width: `${Math.min(b.percentage, 100)}%` }}
                                 />
                             </div>
 
-                            <div className="mt-2 flex justify-between text-sm text-gray-600">
+                            <div className="mt-2 flex justify-between text-sm text-muted">
                                 <span>
                                     {formatRupiah(b.spent)} dari {formatRupiah(b.amount)} (
                                     {b.percentage}%)

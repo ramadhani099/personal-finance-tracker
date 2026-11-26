@@ -9,7 +9,7 @@ export default function MonthYearPicker({ month, year, onChange }) {
       <select
         value={month}
         onChange={(e) => onChange(Number(e.target.value), year)}
-        className="rounded border border-gray-300 p-2"
+        className="rounded border border-line p-2"
       >
         {monthNames.map((name, i) => (
           <option key={name} value={i + 1}>
@@ -21,7 +21,7 @@ export default function MonthYearPicker({ month, year, onChange }) {
       <select
         value={year}
         onChange={(e) => onChange(month, Number(e.target.value))}
-        className="rounded border border-gray-300 p-2"
+        className="rounded border border-line p-2"
       >
         {years.map((y) => (
           <option key={y} value={y}>

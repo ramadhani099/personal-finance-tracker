@@ -81,17 +81,17 @@ export default function Analytics() {
         </p>
       )}
 
-      {loading && <p className="mt-4 text-gray-500">Memuat...</p>}
+      {loading && <p className="mt-4 text-muted">Memuat...</p>}
 
       {!loading && data && (
         <div className="mt-4 space-y-6">
-          <section className="rounded bg-white p-4 shadow">
+          <section className="rounded bg-surface p-4 shadow">
             <h2 className="font-semibold">
               Pengeluaran per Kategori ({monthNames[month - 1]} {year})
             </h2>
 
             {data.expense_by_category.length === 0 ? (
-              <p className="mt-2 text-gray-500">
+              <p className="mt-2 text-muted">
                 Belum ada pengeluaran di bulan ini.
               </p>
             ) : (
@@ -119,7 +119,7 @@ export default function Analytics() {
             )}
           </section>
 
-          <section className="rounded bg-white p-4 shadow">
+          <section className="rounded bg-surface p-4 shadow">
             <h2 className="font-semibold">Tren Bulanan ({year})</h2>
             <div className="mt-2 h-72">
               <ResponsiveContainer width="100%" height="100%">

@@ -21,13 +21,13 @@ function SkeletonBlock({ className }) {
 
 function MiniCard({ icon: Icon, label, value, iconClass, valueClass }) {
   return (
-    <div className="rounded-2xl bg-white p-4 shadow-sm">
+    <div className="rounded-2xl bg-surface p-4 shadow-sm">
       <span
         className={`grid h-9 w-9 place-items-center rounded-full ${iconClass}`}
       >
         <Icon size={18} />
       </span>
-      <p className="mt-3 text-sm text-slate-500">{label}</p>
+      <p className="mt-3 text-sm text-muted">{label}</p>
       <p className={`mt-1 text-lg font-bold sm:text-xl ${valueClass}`}>
         {formatRupiah(value)}
       </p>
@@ -77,7 +77,7 @@ export default function Dashboard() {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-sm text-slate-500">Selamat datang kembali,</p>
+          <p className="text-sm text-muted">Selamat datang kembali,</p>
           <h1 className="text-2xl font-bold">{user.name}</h1>
         </div>
 
@@ -108,14 +108,14 @@ export default function Dashboard() {
       {!loading && data && (
         <>
           <div className="relative mt-5 overflow-hidden rounded-3xl bg-gradient-to-br from-brand-500 to-brand-700 p-6 text-white shadow-lg">
-            <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
-            <div className="absolute -bottom-12 right-16 h-32 w-32 rounded-full bg-white/10" />
+            <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-surface/10" />
+            <div className="absolute -bottom-12 right-16 h-32 w-32 rounded-full bg-surface/10" />
 
             <p className="relative text-sm text-white/80">Saldo Total</p>
             <p className="relative mt-1 text-3xl font-bold sm:text-4xl">
               {formatRupiah(data.total_balance)}
             </p>
-            <p className="relative mt-4 inline-block rounded-full bg-white/20 px-3 py-1 text-xs font-medium">
+            <p className="relative mt-4 inline-block rounded-full bg-surface/20 px-3 py-1 text-xs font-medium">
               {data.summary.balance < 0 ? '-' : '+'}{' '}
               {formatRupiah(Math.abs(data.summary.balance))} bulan ini
             </p>
@@ -149,9 +149,9 @@ export default function Dashboard() {
           </div>
 
           {data.recent_transactions.length === 0 ? (
-            <p className="mt-2 text-slate-500">Belum ada transaksi.</p>
+            <p className="mt-2 text-muted">Belum ada transaksi.</p>
           ) : (
-            <ul className="mt-3 divide-y divide-slate-100 overflow-hidden rounded-2xl bg-white shadow-sm">
+            <ul className="mt-3 divide-y divide-line overflow-hidden rounded-2xl bg-surface shadow-sm">
               {data.recent_transactions.map((t) => {
                 const isIncome = t.type === 'income'
                 return (
@@ -172,7 +172,7 @@ export default function Dashboard() {
 
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-medium">{t.title}</p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-muted">
                         {t.category?.name} · {t.date}
                       </p>
                     </div>

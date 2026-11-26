@@ -63,12 +63,12 @@ export default function TransactionForm({ transaction, onSuccess, onCancel }) {
   }
 
   const options = categories.filter((c) => c.type === form.type)
-  const inputClass = 'w-full rounded border border-gray-300 p-2'
+  const inputClass = 'w-full rounded border border-line p-2'
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="mt-4 space-y-3 rounded bg-white p-4 shadow"
+      className="mt-4 space-y-3 rounded bg-surface p-4 shadow"
     >
       <h2 className="font-semibold">
         {transaction ? 'Ubah Transaksi' : 'Tambah Transaksi'}

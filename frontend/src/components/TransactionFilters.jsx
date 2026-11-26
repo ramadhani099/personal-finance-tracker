@@ -19,10 +19,10 @@ export default function TransactionFilters({ initial, onApply, onReset }) {
     onReset()
   }
 
-  const inputClass = 'w-full rounded border border-gray-300 p-2 text-sm'
+  const inputClass = 'w-full rounded border border-line p-2 text-sm'
 
   return (
-    <form onSubmit={handleSubmit} className="mt-4 rounded bg-white p-4 shadow">
+    <form onSubmit={handleSubmit} className="mt-4 rounded bg-surface p-4 shadow">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <input
           name="search"

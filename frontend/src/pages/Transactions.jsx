@@ -230,7 +230,7 @@ export default function Transactions() {
       )}
 
       {!loading && !error && transactions.length === 0 && (
-        <p className="mt-4 text-gray-500">
+        <p className="mt-4 text-muted">
           {queryString
             ? 'Tidak ada transaksi yang cocok dengan filter.'
             : 'Belum ada transaksi.'}
@@ -240,8 +240,8 @@ export default function Transactions() {
       {!loading && transactions.length > 0 && (
         <>
           <div className="mt-4 overflow-x-auto">
-            <table className="w-full border-collapse overflow-hidden rounded bg-white text-left text-sm shadow">
-              <thead className="bg-gray-100">
+            <table className="w-full border-collapse overflow-hidden rounded bg-surface text-left text-sm shadow">
+              <thead className="bg-soft">
                 <tr>
                   <th className="p-2">Tanggal</th>
                   <th className="p-2">Judul</th>
@@ -298,7 +298,7 @@ export default function Transactions() {
             >
               Sebelumnya
             </button>
-            <span className="text-sm text-gray-600">
+            <span className="text-sm text-muted">
               Halaman {page} dari {lastPage}
             </span>
             <button
