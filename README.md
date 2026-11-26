@@ -11,8 +11,10 @@ and per-user data isolation.
   <img src="docs/screenshots/dashboard-dark.png" alt="Dashboard (dark)" width="48%">
 </p>
 <p align="center">
-  <img src="docs/screenshots/transactions.png" alt="Transactions" width="48%">
-  <img src="docs/screenshots/mobile.png" alt="Mobile" width="22%">
+  <img src="docs/screenshots/transactions.png" alt="Transactions" width="85%">
+</p>
+<p align="center">
+  <img src="docs/screenshots/mobile.png" alt="Mobile" width="30%">
 </p>
 
 ## Features
