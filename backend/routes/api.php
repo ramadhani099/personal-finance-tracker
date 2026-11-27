@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\BudgetController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\AnalyticsController;
 use App\Http\Controllers\Api\ProfileController;
+use App\Http\Controllers\Api\GoalController;
 
 Route::get('/ping', function () {
     return response()->json(['message' => 'pong']);
@@ -41,4 +42,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/budgets/{id}', [BudgetController::class, 'destroy']);
     Route::get('/dashboard', [DashboardController::class, 'index']);
     Route::get('/analytics', [AnalyticsController::class, 'index']);
+    Route::get('/goals', [GoalController::class, 'index']);
+    Route::post('/goals', [GoalController::class, 'store']);
+    Route::put('/goals/{id}', [GoalController::class, 'update']);
+    Route::delete('/goals/{id}', [GoalController::class, 'destroy']);
+    Route::post('/goals/{id}/deposit', [GoalController::class, 'deposit']);
 });
