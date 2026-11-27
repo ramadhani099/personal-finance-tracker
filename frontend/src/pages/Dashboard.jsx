@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import {
   ArrowDownLeft,
   ArrowUpRight,
+  ChevronRight,
   PiggyBank,
   TrendingDown,
   TrendingUp,
@@ -16,22 +17,6 @@ function SkeletonBlock({ className }) {
   return (
     <div className={`overflow-hidden ${className}`}>
       <Skeleton className="h-full w-full" />
-    </div>
-  )
-}
-
-function MiniCard({ icon: Icon, label, value, iconClass, valueClass }) {
-  return (
-    <div className="rounded-2xl border bg-surface p-4 shadow-sm">
-      <span
-        className={`grid h-9 w-9 place-items-center rounded-full ${iconClass}`}
-      >
-        <Icon size={18} />
-      </span>
-      <p className="mt-3 text-sm text-muted">{label}</p>
-      <p className={`mt-1 text-lg font-bold sm:text-xl ${valueClass}`}>
-        {formatRupiah(value)}
-      </p>
     </div>
   )
 }
@@ -161,14 +146,10 @@ export default function Dashboard() {
 
       {loading && (
         <div className="mt-5 space-y-4">
-          <SkeletonBlock className="h-40 rounded-3xl" />
-          <div className="grid grid-cols-2 gap-4">
-            <SkeletonBlock className="h-28 rounded-2xl" />
-            <SkeletonBlock className="h-28 rounded-2xl" />
-          </div>
+          <SkeletonBlock className="h-56 rounded-3xl" />
           <div className="space-y-2">
             {[1, 2, 3, 4, 5].map((n) => (
-              <SkeletonBlock key={n} className="h-14 rounded-2xl" />
+              <SkeletonBlock key={n} className="h-16 rounded-2xl" />
             ))}
           </div>
         </div>
@@ -176,35 +157,42 @@ export default function Dashboard() {
 
       {!loading && data && (
         <>
-          <div className="relative mt-5 overflow-hidden rounded-3xl bg-gradient-to-br from-brand-500 to-brand-700 p-6 text-white shadow-xl shadow-brand-500/30 ring-1 ring-white/20">
-            <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full border bg-surface/10" />
-            <div className="absolute -bottom-12 right-16 h-32 w-32 rounded-full border bg-surface/10" />
+          {/* Kartu saldo gabungan */}
+          <div className="mt-5 overflow-hidden rounded-3xl border shadow-xl shadow-brand-500/30 ring-1 ring-white/10">
+            <div className="relative overflow-hidden bg-gradient-to-br from-brand-500 to-brand-700 p-6 text-white">
+              <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full border bg-surface/10" />
+              <div className="absolute -bottom-12 right-16 h-32 w-32 rounded-full border bg-surface/10" />
 
-            <p className="relative text-sm text-white/80">Saldo Total</p>
-            <p className="relative mt-1 text-3xl font-bold sm:text-4xl">
-              {formatRupiah(data.total_balance)}
-            </p>
-            <p className="relative mt-4 inline-block rounded-full border bg-surface/20 px-3 py-1 text-xs font-medium">
-              {data.summary.balance < 0 ? '-' : '+'}{' '}
-              {formatRupiah(Math.abs(data.summary.balance))} bulan ini
-            </p>
-          </div>
+              <p className="relative text-sm text-white/80">Saldo Total</p>
+              <p className="relative mt-1 text-3xl font-bold sm:text-4xl">
+                {formatRupiah(data.total_balance)}
+              </p>
+              <p className="relative mt-4 inline-block rounded-full border bg-surface/20 px-3 py-1 text-xs font-medium">
+                {data.summary.balance < 0 ? '-' : '+'}{' '}
+                {formatRupiah(Math.abs(data.summary.balance))} bulan ini
+              </p>
+            </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-4">
-            <MiniCard
-              icon={TrendingUp}
-              label="Pemasukan"
-              value={data.summary.income}
-              iconClass="bg-gain/15 text-gain"
-              valueClass="text-gain"
-            />
-            <MiniCard
-              icon={TrendingDown}
-              label="Pengeluaran"
-              value={data.summary.expense}
-              iconClass="bg-loss/15 text-loss"
-              valueClass="text-loss"
-            />
+            <div className="grid grid-cols-2 divide-x divide-line bg-surface">
+              <div className="p-4">
+                <p className="flex items-center gap-1.5 text-xs text-muted">
+                  <TrendingUp size={14} className="text-gain" />
+                  Pemasukan
+                </p>
+                <p className="mt-1 text-base font-bold text-gain sm:text-lg">
+                  {formatRupiah(data.summary.income)}
+                </p>
+              </div>
+              <div className="p-4">
+                <p className="flex items-center gap-1.5 text-xs text-muted">
+                  <TrendingDown size={14} className="text-loss" />
+                  Pengeluaran
+                </p>
+                <p className="mt-1 text-base font-bold text-loss sm:text-lg">
+                  {formatRupiah(data.summary.expense)}
+                </p>
+              </div>
+            </div>
           </div>
 
           {goals && (
@@ -250,39 +238,45 @@ export default function Dashboard() {
           {data.recent_transactions.length === 0 ? (
             <p className="mt-2 text-muted">Belum ada transaksi.</p>
           ) : (
-            <ul className="mt-3 divide-y divide-line overflow-hidden rounded-2xl border bg-surface shadow-sm">
+            <ul className="mt-3 space-y-2">
               {data.recent_transactions.map((t) => {
                 const isIncome = t.type === 'income'
                 return (
-                  <li key={t.id} className="flex items-center gap-3 p-4">
-                    <span
-                      className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${
-                        isIncome
-                          ? 'bg-gain/15 text-gain'
-                          : 'bg-loss/15 text-loss'
-                      }`}
+                  <li key={t.id}>
+                    <Link
+                      to="/transactions"
+                      className="flex items-center gap-3 rounded-2xl border bg-surface p-3.5 shadow-sm hover:bg-soft"
                     >
-                      {isIncome ? (
-                        <ArrowDownLeft size={18} />
-                      ) : (
-                        <ArrowUpRight size={18} />
-                      )}
-                    </span>
+                      <span
+                        className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${
+                          isIncome
+                            ? 'bg-gain/15 text-gain'
+                            : 'bg-loss/15 text-loss'
+                        }`}
+                      >
+                        {isIncome ? (
+                          <ArrowDownLeft size={18} />
+                        ) : (
+                          <ArrowUpRight size={18} />
+                        )}
+                      </span>
 
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-medium">{t.title}</p>
-                      <p className="text-xs text-muted">
-                        {t.category?.name} · {t.date}
-                      </p>
-                    </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-medium">{t.title}</p>
+                        <p className="text-xs text-muted">
+                          {t.category?.name} · {t.date}
+                        </p>
+                      </div>
 
-                    <span
-                      className={`whitespace-nowrap text-sm font-semibold ${
-                        isIncome ? 'text-gain' : 'text-loss'
-                      }`}
-                    >
-                      {isIncome ? '+' : '-'} {formatRupiah(t.amount)}
-                    </span>
+                      <span
+                        className={`whitespace-nowrap text-sm font-semibold ${
+                          isIncome ? 'text-gain' : 'text-loss'
+                        }`}
+                      >
+                        {isIncome ? '+' : '-'} {formatRupiah(t.amount)}
+                      </span>
+                      <ChevronRight size={16} className="shrink-0 text-muted" />
+                    </Link>
                   </li>
                 )
               })}
