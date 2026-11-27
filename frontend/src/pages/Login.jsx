@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Lock, Mail } from 'lucide-react'
 import api from '../services/api'
+import AuthLayout from '../components/AuthLayout'
+import AuthField from '../components/AuthField'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -28,52 +31,56 @@ export default function Login() {
   }
 
   return (
-    <div className="mx-auto mt-16 max-w-sm p-6">
-      <h1 className="text-2xl font-bold">Login</h1>
-
-      <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+    <AuthLayout
+      title="Selamat datang kembali"
+      subtitle="Masuk untuk mengelola keuanganmu"
+      footer={
+        <>
+          Belum punya akun?{' '}
+          <Link to="/register" className="font-medium text-brand-700 hover:underline">
+            Daftar
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
         {location.state?.message && (
-         <p className="rounded bg-gain/15 p-2 text-sm text-gain">
-        {location.state.message}
-         </p>
+          <p className="rounded-xl bg-gain/15 p-3 text-sm text-gain">
+            {location.state.message}
+          </p>
         )}
         {error && (
-          <p className="rounded bg-loss/15 p-2 text-sm text-loss">{error}</p>
+          <p className="rounded-xl bg-loss/15 p-3 text-sm text-loss">{error}</p>
         )}
 
-        <input
+        <AuthField
+          icon={Mail}
           type="email"
           placeholder="Email"
+          autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full rounded border border-line p-2"
           required
         />
 
-        <input
+        <AuthField
+          icon={Lock}
           type="password"
           placeholder="Password"
+          autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full rounded border border-line p-2"
           required
         />
 
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded bg-brand-600 p-2 font-semibold text-white disabled:opacity-50"
+          className="w-full rounded-xl bg-brand-600 py-2.5 font-semibold text-white shadow-lg shadow-brand-500/30 hover:bg-brand-500 disabled:opacity-50"
         >
           {loading ? 'Memproses...' : 'Login'}
         </button>
       </form>
-
-      <p className="mt-4 text-sm">
-        Belum punya akun?{' '}
-        <Link to="/register" className="text-brand-600 underline">
-          Daftar
-        </Link>
-      </p>
-    </div>
+    </AuthLayout>
   )
 }

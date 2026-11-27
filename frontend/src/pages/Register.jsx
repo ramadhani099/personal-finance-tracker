@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { Lock, Mail, User } from 'lucide-react'
 import api from '../services/api'
+import AuthLayout from '../components/AuthLayout'
+import AuthField from '../components/AuthField'
 
 export default function Register() {
   const navigate = useNavigate()
@@ -36,70 +39,63 @@ export default function Register() {
   }
 
   return (
-    <div className="mx-auto mt-16 max-w-sm p-6">
-      <h1 className="text-2xl font-bold">Register</h1>
-
-      <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+    <AuthLayout
+      title="Buat akun baru"
+      subtitle="Mulai catat keuanganmu hari ini"
+      footer={
+        <>
+          Sudah punya akun?{' '}
+          <Link to="/login" className="font-medium text-brand-700 hover:underline">
+            Login
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
         {message && (
-          <p className="rounded bg-loss/15 p-2 text-sm text-loss">{message}</p>
+          <p className="rounded-xl bg-loss/15 p-3 text-sm text-loss">{message}</p>
         )}
 
-        <div>
-          <input
-            name="name"
-            placeholder="Nama"
-            value={form.name}
-            onChange={handleChange}
-            className="w-full rounded border border-line p-2"
-          />
-          {errors.name && (
-            <p className="mt-1 text-sm text-loss">{errors.name[0]}</p>
-          )}
-        </div>
+        <AuthField
+          icon={User}
+          name="name"
+          placeholder="Nama"
+          autoComplete="name"
+          value={form.name}
+          onChange={handleChange}
+          error={errors.name?.[0]}
+        />
 
-        <div>
-          <input
-            name="email"
-            type="email"
-            placeholder="Email"
-            value={form.email}
-            onChange={handleChange}
-            className="w-full rounded border border-line p-2"
-          />
-          {errors.email && (
-            <p className="mt-1 text-sm text-loss">{errors.email[0]}</p>
-          )}
-        </div>
+        <AuthField
+          icon={Mail}
+          name="email"
+          type="email"
+          placeholder="Email"
+          autoComplete="email"
+          value={form.email}
+          onChange={handleChange}
+          error={errors.email?.[0]}
+        />
 
-        <div>
-          <input
-            name="password"
-            type="password"
-            placeholder="Password (minimal 8 karakter)"
-            value={form.password}
-            onChange={handleChange}
-            className="w-full rounded border border-line p-2"
-          />
-          {errors.password && (
-            <p className="mt-1 text-sm text-loss">{errors.password[0]}</p>
-          )}
-        </div>
+        <AuthField
+          icon={Lock}
+          name="password"
+          type="password"
+          placeholder="Password (minimal 8 karakter)"
+          autoComplete="new-password"
+          value={form.password}
+          onChange={handleChange}
+          error={errors.password?.[0]}
+        />
 
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded bg-brand-600 p-2 font-semibold text-white disabled:opacity-50"
+          className="w-full rounded-xl bg-brand-600 py-2.5 font-semibold text-white shadow-lg shadow-brand-500/30 hover:bg-brand-500 disabled:opacity-50"
         >
           {loading ? 'Memproses...' : 'Daftar'}
         </button>
       </form>
-
-      <p className="mt-4 text-sm">
-        Sudah punya akun?{' '}
-        <Link to="/login" className="text-brand-600 underline">
-          Login
-        </Link>
-      </p>
-    </div>
+    </AuthLayout>
   )
 }
