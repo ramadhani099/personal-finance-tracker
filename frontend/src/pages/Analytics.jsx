@@ -203,7 +203,8 @@ export default function Analytics() {
                   />
                   <XAxis
                     dataKey="name"
-                    tick={{ fill: 'var(--muted)', fontSize: 12 }}
+                    interval={0}
+                    tick={{ fill: 'var(--muted)', fontSize: 10 }}
                     axisLine={false}
                     tickLine={false}
                   />
