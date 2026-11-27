@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   LogOut,
   PieChart,
+  PiggyBank,
   Plus,
   Settings,
   Tags,
@@ -19,6 +20,7 @@ const links = [
   { to: '/analytics', label: 'Analytics', short: 'Analitik', icon: PieChart },
   { to: '/budgets', label: 'Budgets', short: 'Budget', icon: Target },
   { to: '/categories', label: 'Categories', short: 'Kategori', icon: Tags },
+  { to: '/goals', label: 'Goals', short: 'Goals', icon: PiggyBank },
 ]
 
 function getUser() {
@@ -29,7 +31,7 @@ function getUser() {
   }
 }
 
-const mobileLinks = links.filter((l) => l.to !== '/categories')
+const mobileLinks = links.filter((l) => !['/categories', '/goals'].includes(l.to))
 
 function MobileLink({ to, short, icon: Icon }) {
   return (

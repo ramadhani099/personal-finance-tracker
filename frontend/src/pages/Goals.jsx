@@ -1,0 +1,269 @@
+import { useEffect, useState } from 'react'
+import { PiggyBank, Plus, Trash2, CalendarDays } from 'lucide-react'
+import toast from 'react-hot-toast'
+import api from '../services/api'
+
+const rupiah = (n) => 'Rp ' + Number(n).toLocaleString('id-ID')
+
+const inputClass =
+  'w-full rounded-xl border bg-surface px-3 py-2.5 outline-none focus:ring-2 focus:ring-brand-500'
+
+function GoalCard({ goal, onUpdated, onDeleted }) {
+  const [amount, setAmount] = useState('')
+  const [saving, setSaving] = useState(false)
+
+  const target = Number(goal.target_amount)
+  const saved = Number(goal.saved_amount)
+  const percent = Math.min(100, Math.round((saved / target) * 100))
+  const done = saved >= target
+
+  const handleDeposit = async (e) => {
+    e.preventDefault()
+    setSaving(true)
+    try {
+      const res = await api.post(`/goals/${goal.id}/deposit`, { amount })
+      onUpdated(res.data.data)
+      setAmount('')
+      toast.success(res.data.message)
+    } catch (err) {
+      toast.error(err.response?.data?.errors?.amount?.[0] || 'Gagal menambah tabungan')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handleDelete = async () => {
+    if (!window.confirm(`Hapus goal "${goal.name}"?`)) return
+    try {
+      await api.delete(`/goals/${goal.id}`)
+      onDeleted(goal.id)
+      toast.success('Goal dihapus')
+    } catch {
+      toast.error('Gagal menghapus goal')
+    }
+  }
+
+  return (
+    <div className="rounded-2xl border bg-surface p-5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="truncate text-lg font-semibold">{goal.name}</h2>
+          {goal.deadline && (
+            <p className="mt-0.5 flex items-center gap-1 text-xs text-muted">
+              <CalendarDays size={14} />
+              Target{' '}
+              {new Date(goal.deadline).toLocaleDateString('id-ID', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+              })}
+            </p>
+          )}
+        </div>
+        <button
+          onClick={handleDelete}
+          title="Hapus goal"
+          aria-label="Hapus goal"
+          className="rounded-full p-2 text-muted hover:bg-loss/15 hover:text-loss"
+        >
+          <Trash2 size={16} />
+        </button>
+      </div>
+
+      <div className="mt-4 flex items-end justify-between">
+        <p className="text-xl font-bold">{rupiah(saved)}</p>
+        <p className="text-sm text-muted">dari {rupiah(target)}</p>
+      </div>
+
+      <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-soft">
+        <div
+          className={`h-full rounded-full transition-all ${
+            done ? 'bg-gain' : 'bg-gradient-to-r from-brand-500 to-brand-700'
+          }`}
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+      <p className={`mt-1 text-xs font-medium ${done ? 'text-gain' : 'text-muted'}`}>
+        {done ? 'Tercapai! 🎉' : `${percent}% terkumpul`}
+      </p>
+
+      <form onSubmit={handleDeposit} className="mt-4 flex gap-2">
+        <input
+          type="number"
+          min="1"
+          required
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+          placeholder="Nominal tabungan"
+          className={inputClass}
+        />
+        <button
+          type="submit"
+          disabled={saving}
+          className="whitespace-nowrap rounded-xl bg-brand-600 px-4 font-medium text-white hover:bg-brand-500 disabled:opacity-60"
+        >
+          {saving ? '...' : 'Tabung'}
+        </button>
+      </form>
+    </div>
+  )
+}
+
+export default function Goals() {
+  const [goals, setGoals] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [showForm, setShowForm] = useState(false)
+  const [form, setForm] = useState({ name: '', target_amount: '', deadline: '' })
+  const [errors, setErrors] = useState({})
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    api
+      .get('/goals')
+      .then((res) => {
+        if (!cancelled) setGoals(res.data.data)
+      })
+      .catch(() => {
+        if (!cancelled) setError('Gagal memuat goals')
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value })
+
+  const handleCreate = async (e) => {
+    e.preventDefault()
+    setErrors({})
+    setSaving(true)
+    try {
+      const res = await api.post('/goals', {
+        ...form,
+        deadline: form.deadline || null,
+      })
+      setGoals((prev) => [res.data.data, ...prev])
+      setForm({ name: '', target_amount: '', deadline: '' })
+      setShowForm(false)
+      toast.success(res.data.message)
+    } catch (err) {
+      const apiErrors = err.response?.data?.errors
+      if (apiErrors) setErrors(apiErrors)
+      else toast.error('Gagal membuat goal')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handleUpdated = (updated) =>
+    setGoals((prev) => prev.map((g) => (g.id === updated.id ? updated : g)))
+
+  const handleDeleted = (id) => setGoals((prev) => prev.filter((g) => g.id !== id))
+
+  return (
+    <div>
+      <div className="flex items-center justify-between gap-2">
+        <div>
+          <h1 className="text-2xl font-bold">Goals</h1>
+          <p className="text-sm text-muted">Nabung untuk hal yang kamu inginkan.</p>
+        </div>
+        <button
+          onClick={() => setShowForm((s) => !s)}
+          className="flex items-center gap-1 rounded-xl bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-500"
+        >
+          <Plus size={16} />
+          <span>{showForm ? 'Tutup' : 'Goal Baru'}</span>
+        </button>
+      </div>
+
+      {showForm && (
+        <form
+          onSubmit={handleCreate}
+          className="mt-5 space-y-4 rounded-2xl border bg-surface p-5"
+        >
+          <div>
+            <label className="mb-1 block text-sm font-medium">Nama goal</label>
+            <input
+              value={form.name}
+              onChange={set('name')}
+              placeholder="Contoh: Laptop baru"
+              className={inputClass}
+              required
+            />
+            {errors.name && <p className="mt-1 text-sm text-loss">{errors.name[0]}</p>}
+          </div>
+          <div>
+            <label className="mb-1 block text-sm font-medium">Target nominal (Rp)</label>
+            <input
+              type="number"
+              min="1"
+              value={form.target_amount}
+              onChange={set('target_amount')}
+              className={inputClass}
+              required
+            />
+            {errors.target_amount && (
+              <p className="mt-1 text-sm text-loss">{errors.target_amount[0]}</p>
+            )}
+          </div>
+          <div>
+            <label className="mb-1 block text-sm font-medium">Target tanggal (opsional)</label>
+            <input
+              type="date"
+              value={form.deadline}
+              onChange={set('deadline')}
+              className={inputClass}
+            />
+            {errors.deadline && (
+              <p className="mt-1 text-sm text-loss">{errors.deadline[0]}</p>
+            )}
+          </div>
+          <button
+            type="submit"
+            disabled={saving}
+            className="w-full rounded-xl bg-brand-600 py-2.5 font-medium text-white hover:bg-brand-500 disabled:opacity-60"
+          >
+            {saving ? 'Menyimpan...' : 'Simpan Goal'}
+          </button>
+        </form>
+      )}
+
+      {error && (
+        <p className="mt-4 rounded bg-loss/15 p-2 text-sm text-loss">{error}</p>
+      )}
+
+      {loading && (
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          {[1, 2].map((n) => (
+            <div key={n} className="h-44 animate-pulse rounded-2xl bg-line" />
+          ))}
+        </div>
+      )}
+
+      {!loading && !error && goals.length === 0 && (
+        <div className="mt-8 flex flex-col items-center gap-2 text-center text-muted">
+          <PiggyBank size={40} />
+          <p>Belum ada goal. Klik &quot;Goal Baru&quot; untuk mulai menabung.</p>
+        </div>
+      )}
+
+      {!loading && goals.length > 0 && (
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          {goals.map((goal) => (
+            <GoalCard
+              key={goal.id}
+              goal={goal}
+              onUpdated={handleUpdated}
+              onDeleted={handleDeleted}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
