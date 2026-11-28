@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\DepositRequest;
+use App\Http\Requests\StoreGoalRequest;
+use App\Http\Requests\UpdateGoalRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -22,15 +25,9 @@ class GoalController extends Controller
         return response()->json(['data' => $goal]);
     }
 
-    public function store(Request $request)
+    public function store(StoreGoalRequest $request)
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'target_amount' => ['required', 'numeric', 'min:1', 'max:9999999999999'],
-            'deadline' => ['nullable', 'date', 'after_or_equal:today'],
-        ]);
-
-        $goal = $request->user()->goals()->create($validated);
+        $goal = $request->user()->goals()->create($request->validated());
 
         return response()->json([
             'message' => 'Goal berhasil dibuat',
@@ -38,17 +35,11 @@ class GoalController extends Controller
         ], 201);
     }
 
-    public function update(Request $request, int $id)
+    public function update(UpdateGoalRequest $request, int $id)
     {
         $goal = $request->user()->goals()->findOrFail($id);
 
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'target_amount' => ['required', 'numeric', 'min:1', 'max:9999999999999'],
-            'deadline' => ['nullable', 'date'],
-        ]);
-
-        $goal->update($validated);
+        $goal->update($request->validated());
 
         return response()->json([
             'message' => 'Goal berhasil diperbarui',
@@ -64,19 +55,16 @@ class GoalController extends Controller
         return response()->json(['message' => 'Goal berhasil dihapus']);
     }
 
-    public function deposit(Request $request, int $id)
+    public function deposit(DepositRequest $request, int $id)
     {
         $goal = $request->user()->goals()->findOrFail($id);
-
-        $validated = $request->validate([
-            'amount' => ['required', 'numeric', 'min:1', 'max:9999999999999'],
-        ]);
+        $amount = $request->validated()['amount'];
 
         // Dua operasi ini harus berhasil bersama atau batal bersama
-        $deposit = DB::transaction(function () use ($goal, $validated) {
-            $goal->increment('saved_amount', $validated['amount']);
+        $deposit = DB::transaction(function () use ($goal, $amount) {
+            $goal->increment('saved_amount', $amount);
 
-            return $goal->deposits()->create(['amount' => $validated['amount']]);
+            return $goal->deposits()->create(['amount' => $amount]);
         });
 
         return response()->json([
