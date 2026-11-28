@@ -15,6 +15,13 @@ class GoalController extends Controller
         return response()->json(['data' => $goals]);
     }
 
+    public function show(Request $request, int $id)
+    {
+        $goal = $request->user()->goals()->findOrFail($id);
+
+        return response()->json(['data' => $goal]);
+    }
+
     public function store(Request $request)
     {
         $validated = $request->validate([

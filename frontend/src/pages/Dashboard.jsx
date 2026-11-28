@@ -29,7 +29,7 @@ function GoalMini({ goal }) {
 
   return (
     <Link
-      to="/goals"
+      to={`/goals/${goal.id}`}
       className="block rounded-2xl border bg-surface p-4 shadow-sm hover:bg-soft"
     >
       <div className="flex items-center gap-3">

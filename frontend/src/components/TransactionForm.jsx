@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import api from '../services/api'
+import MoneyInput from './MoneyInput'
 
 const today = () => new Date().toLocaleDateString('en-CA') // format YYYY-MM-DD
 
@@ -10,11 +11,12 @@ function FieldError({ messages }) {
 
 export default function TransactionForm({ transaction, onSuccess, onCancel }) {
   const [categories, setCategories] = useState([])
-    const [form, setForm] = useState({
+  const [form, setForm] = useState({
     type: transaction?.type ?? 'expense',
     category_id: transaction?.category_id ?? '',
     title: transaction?.title ?? '',
-    amount: transaction ? Number(transaction.amount) : '',
+    // MoneyInput memakai string angka mentah, bukan Number
+    amount: transaction ? String(Math.round(Number(transaction.amount))) : '',
     date: transaction?.date ?? today(),
     description: transaction?.description ?? '',
   })
@@ -38,7 +40,7 @@ export default function TransactionForm({ transaction, onSuccess, onCancel }) {
     }
   }
 
-    const handleSubmit = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     setErrors({})
     setMessage('')
@@ -63,19 +65,20 @@ export default function TransactionForm({ transaction, onSuccess, onCancel }) {
   }
 
   const options = categories.filter((c) => c.type === form.type)
-  const inputClass = 'w-full rounded border border-line p-2'
+  const inputClass =
+    'w-full rounded-xl border bg-surface px-3 py-2.5 outline-none focus:ring-2 focus:ring-brand-500'
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="mt-4 space-y-3 rounded bg-surface p-4 shadow"
+      className="mt-4 space-y-3 rounded-2xl border bg-surface p-5"
     >
       <h2 className="font-semibold">
         {transaction ? 'Ubah Transaksi' : 'Tambah Transaksi'}
       </h2>
 
       {message && (
-        <p className="rounded bg-loss/15 p-2 text-sm text-loss">{message}</p>
+        <p className="rounded-xl bg-loss/15 p-3 text-sm text-loss">{message}</p>
       )}
 
       <div>
@@ -120,13 +123,10 @@ export default function TransactionForm({ transaction, onSuccess, onCancel }) {
       </div>
 
       <div>
-        <input
-          name="amount"
-          type="number"
-          placeholder="Nominal"
+        <MoneyInput
           value={form.amount}
-          onChange={handleChange}
-          className={inputClass}
+          onChange={(v) => setForm((f) => ({ ...f, amount: v }))}
+          placeholder="Nominal"
         />
         <FieldError messages={errors.amount} />
       </div>
@@ -157,14 +157,14 @@ export default function TransactionForm({ transaction, onSuccess, onCancel }) {
         <button
           type="submit"
           disabled={loading}
-          className="rounded bg-brand-600 px-4 py-2 font-semibold text-white disabled:opacity-50"
+          className="flex-1 rounded-xl bg-brand-600 py-2.5 font-semibold text-white hover:bg-brand-500 disabled:opacity-50"
         >
           {loading ? 'Menyimpan...' : 'Simpan'}
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className="rounded border px-4 py-2"
+          className="rounded-xl border px-4 py-2.5 hover:bg-soft"
         >
           Batal
         </button>

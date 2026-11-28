@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
 import api from '../services/api'
 import MonthYearPicker from '../components/MonthYearPicker'
+import MoneyInput from '../components/MoneyInput'
 import { formatRupiah, monthNames } from '../utils/format'
 
 
 
 const barColor = (percentage) => {
-    if (percentage > 100) return 'bg-red-600'
+    if (percentage > 100) return 'bg-loss'
     if (percentage >= 80) return 'bg-amber-500'
-    return 'bg-green-600'
+    return 'bg-gain'
 }
 
 export default function Budgets() {
@@ -106,11 +107,11 @@ export default function Budgets() {
     const handleEdit = async (b) => {
         const input = window.prompt(
             `Batas baru untuk "${b.category?.name}" (Rp):`,
-            b.amount
+            Math.round(Number(b.amount))
         )
         if (input === null) return // user menekan Batal
 
-        const newAmount = Number(input)
+        const newAmount = Number(input.replace(/\D/g, ''))
         if (!newAmount || newAmount <= 0) {
             setError('Nominal harus berupa angka lebih dari 0')
             return
@@ -125,7 +126,8 @@ export default function Budgets() {
         }
     }
 
-    const inputClass = 'w-full rounded border border-line p-2'
+        const inputClass =
+        'w-full rounded-xl border bg-surface px-3 py-2.5 outline-none focus:ring-2 focus:ring-brand-500'
 
     return (
         <div>
@@ -166,13 +168,10 @@ export default function Budgets() {
                 </div>
 
                 <div>
-                    <input
-                        name="amount"
-                        type="number"
-                        placeholder="Batas budget (Rp)"
+                    <MoneyInput
                         value={form.amount}
-                        onChange={handleChange}
-                        className={inputClass}
+                        onChange={(v) => setForm({ ...form, amount: v })}
+                        placeholder="Batas budget (Rp)"
                     />
                     {formErrors.amount && (
                         <p className="mt-1 text-sm text-loss">{formErrors.amount[0]}</p>

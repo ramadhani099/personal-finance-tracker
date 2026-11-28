@@ -12,6 +12,7 @@ import GuestRoute from './components/GuestRoute'
 import Settings from './pages/Settings'
 import AddTransaction from './pages/AddTransaction'
 import Goals from './pages/Goals'
+import GoalDetail from './pages/GoalDetail'
 
 function App() {
   return (
@@ -49,6 +50,7 @@ function App() {
         <Route path="/categories" element={<Categories />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/goals" element={<Goals />} />
+        <Route path="/goals/:id" element={<GoalDetail />} />
       </Route>
         
       
