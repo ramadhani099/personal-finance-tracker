@@ -1,5 +1,13 @@
 import { useEffect, useState } from 'react'
-import { CalendarDays, Pencil, PiggyBank, Plus, Trash2 } from 'lucide-react'
+import {
+  CalendarDays,
+  ChevronDown,
+  History,
+  Pencil,
+  PiggyBank,
+  Plus,
+  Trash2,
+} from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../services/api'
 import MoneyInput from '../components/MoneyInput'
@@ -15,6 +23,9 @@ function GoalCard({ goal, onUpdated, onDeleted }) {
   const [amount, setAmount] = useState('')
   const [saving, setSaving] = useState(false)
   const [editing, setEditing] = useState(false)
+  const [showHistory, setShowHistory] = useState(false)
+  const [deposits, setDeposits] = useState(null)
+  const [historyLoading, setHistoryLoading] = useState(false)
   const [form, setForm] = useState({
     name: goal.name,
     target_amount: String(Math.round(Number(goal.target_amount))),
@@ -43,6 +54,24 @@ function GoalCard({ goal, onUpdated, onDeleted }) {
   if (!done && daysLeft !== null && daysLeft > 0) {
     const months = Math.max(1, Math.ceil(daysLeft / 30))
     hint = `Menabung sekitar ${formatRupiah(Math.ceil(remaining / months))} per bulan untuk sampai target.`
+  }
+
+  const toggleHistory = async () => {
+    const next = !showHistory
+    setShowHistory(next)
+
+    // Riwayat hanya diambil saat pertama kali dibuka
+    if (next && deposits === null) {
+      setHistoryLoading(true)
+      try {
+        const res = await api.get(`/goals/${goal.id}/deposits`)
+        setDeposits(res.data.data)
+      } catch {
+        toast.error('Gagal memuat riwayat tabungan')
+      } finally {
+        setHistoryLoading(false)
+      }
+    }
   }
 
   const startEdit = () => {
@@ -83,6 +112,9 @@ function GoalCard({ goal, onUpdated, onDeleted }) {
       const res = await api.post(`/goals/${goal.id}/deposit`, { amount })
       onUpdated(res.data.data)
       setAmount('')
+      if (deposits !== null) {
+        setDeposits((prev) => [res.data.deposit, ...prev])
+      }
       toast.success(res.data.message)
     } catch (err) {
       toast.error(err.response?.data?.errors?.amount?.[0] || 'Gagal menambah tabungan')
@@ -254,6 +286,58 @@ function GoalCard({ goal, onUpdated, onDeleted }) {
           {saving ? '...' : 'Tabung'}
         </button>
       </form>
+
+      <button
+        type="button"
+        onClick={toggleHistory}
+        className="mt-4 flex w-full items-center justify-between text-sm font-medium text-brand-700 hover:underline"
+      >
+        <span className="flex items-center gap-2">
+          <History size={16} />
+          Riwayat tabungan
+        </span>
+        <ChevronDown
+          size={16}
+          className={`transition-transform ${showHistory ? 'rotate-180' : ''}`}
+        />
+      </button>
+
+      {showHistory && (
+        <div className="mt-2">
+          {historyLoading && <div className="h-12 animate-pulse rounded-xl bg-line" />}
+
+          {!historyLoading && deposits && deposits.length === 0 && (
+            <p className="text-xs text-muted">
+              Belum ada setoran yang tercatat. Setoran sebelum fitur riwayat ada
+              tidak punya catatan.
+            </p>
+          )}
+
+          {!historyLoading && deposits && deposits.length > 0 && (
+            <ul className="max-h-56 divide-y divide-line overflow-y-auto rounded-xl border bg-soft/50">
+              {deposits.map((d) => (
+                <li
+                  key={d.id}
+                  className="flex items-center justify-between gap-3 px-3 py-2.5 text-sm"
+                >
+                  <span className="text-muted">
+                    {new Date(d.created_at).toLocaleString('id-ID', {
+                      day: 'numeric',
+                      month: 'short',
+                      year: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </span>
+                  <span className="whitespace-nowrap font-semibold text-gain">
+                    + {formatRupiah(Number(d.amount))}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
     </div>
   )
 }
