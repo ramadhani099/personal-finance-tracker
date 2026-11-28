@@ -1,40 +1,49 @@
 # Personal Finance Tracker
 
-A full stack web app to track income, expenses and monthly budgets.
+A full stack web app to track income, expenses, monthly budgets and savings goals.
 Built with **Laravel** (REST API) and **React**, with token-based authentication
 and per-user data isolation.
 
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/dashboard-light.png" alt="Dashboard (light)" width="48%">
   <img src="docs/screenshots/dashboard-dark.png" alt="Dashboard (dark)" width="48%">
+  <img src="docs/screenshots/dashboard-light.png" alt="Dashboard (light)" width="48%">
 </p>
 <p align="center">
-  <img src="docs/screenshots/transactions.png" alt="Transactions" width="85%">
+  <img src="docs/screenshots/analytics.png" alt="Analytics" width="48%">
+  <img src="docs/screenshots/history.png" alt="History" width="48%">
 </p>
 <p align="center">
-  <img src="docs/screenshots/mobile.png" alt="Mobile" width="30%">
+  <img src="docs/screenshots/goals.png" alt="Savings goals" width="48%">
+  <img src="docs/screenshots/goal-detail.png" alt="Goal detail with deposit history" width="48%">
+</p>
+<p align="center">
+  <img src="docs/screenshots/login.png" alt="Login" width="48%">
+  <img src="docs/screenshots/mobile.png" alt="Mobile" width="25%">
 </p>
 
 ## Features
 
 - **Authentication**: register, login, logout with Laravel Sanctum tokens
-- **Dashboard**: total balance, monthly income/expense, recent transactions
-- **Transactions**: create, edit, delete, search, filter by type/date/category, pagination
+- **Dashboard**: total balance, monthly income/expense, savings goals shortcut, recent transactions
+- **Transactions**: create (dedicated page), edit, delete, search, filter by type/date/category, pagination
 - **Export**: download transactions as CSV (protected against CSV injection)
 - **Categories**: income and expense categories, with safe delete (blocked while in use)
 - **Budgets**: monthly budget per expense category with progress bars
-- **Analytics**: expense breakdown by category and 12-month trend charts
-- **Settings**: update profile and change password
-- **UX**: dark mode, sidebar on desktop and bottom navigation on mobile,
-  toast notifications, skeleton loading
+- **Savings Goals**: set a target amount and optional deadline, add deposits,
+  see the remaining amount, time left and a full deposit history per goal
+- **Analytics**: expense breakdown by category (donut chart) and 12-month income/expense trend
+- **Settings**: update name, email and password from a simple menu
+- **UX**: dark/light mode, sidebar on desktop and bottom navigation with a
+  center "add" button on mobile, auto-formatted money input (`1.000.000`),
+  toast notifications, delete confirmation, skeleton loading
 
 ## Tech Stack
 
 | Layer    | Technology |
 |----------|------------|
-| Frontend | React, Vite, React Router, Axios, Tailwind CSS, Recharts, Lucide |
+| Frontend | React, Vite, React Router, Axios, Tailwind CSS v4, Recharts, Lucide |
 | Backend  | Laravel, Laravel Sanctum, Eloquent ORM |
 | Database | MySQL |
 
@@ -105,8 +114,23 @@ the header `Authorization: Bearer <token>`.
 | GET, PUT, DELETE | `/transactions/{id}` | Show / update / delete | 🔒 |
 | GET, POST | `/budgets` | List by month / create | 🔒 |
 | PUT, DELETE | `/budgets/{id}` | Update / delete a budget | 🔒 |
+| GET, POST | `/goals` | List / create savings goals | 🔒 |
+| GET, PUT, DELETE | `/goals/{id}` | Show / update / delete a goal | 🔒 |
+| POST | `/goals/{id}/deposit` | Add a deposit (updates the saved amount atomically) | 🔒 |
+| GET | `/goals/{id}/deposits` | Deposit history of a goal (newest first) | 🔒 |
 | GET | `/dashboard` | Monthly summary and recent transactions | 🔒 |
 | GET | `/analytics` | Category breakdown and monthly trend | 🔒 |
+
+## Design Notes
+
+- **Deposit consistency**: adding a goal deposit increments `saved_amount` and
+  records a history row inside one database transaction, so the two can never
+  get out of sync.
+- **Money** is stored as `DECIMAL(15,2)`, never as floating point.
+- **Formatted input**: the UI shows `1.000.000`, but state and API requests
+  carry raw digits only.
+- **Theming**: colors are CSS variables (design tokens), so light and dark mode
+  switch without touching component code.
 
 ## Security Notes
 
@@ -116,6 +140,7 @@ the header `Authorization: Bearer <token>`.
 - Input is validated on the server (`422` on validation errors, `409` on conflicts).
 - CSV export neutralizes cells starting with `=`, `+`, `-` or `@`.
 - No secrets are committed: `.env` files are ignored and only `.env.example` is provided.
+- Set `APP_DEBUG=false` in production so error pages never expose stack traces.
 
 ## Author
 
