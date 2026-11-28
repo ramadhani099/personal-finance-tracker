@@ -47,4 +47,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/goals/{id}', [GoalController::class, 'update']);
     Route::delete('/goals/{id}', [GoalController::class, 'destroy']);
     Route::post('/goals/{id}/deposit', [GoalController::class, 'deposit']);
+    Route::get('/goals/{id}/deposits', [GoalController::class, 'deposits']);
 });

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class GoalController extends Controller
 {
@@ -64,11 +65,26 @@ class GoalController extends Controller
             'amount' => ['required', 'numeric', 'min:1', 'max:9999999999999'],
         ]);
 
-        $goal->increment('saved_amount', $validated['amount']);
+        // Dua operasi ini harus berhasil bersama atau batal bersama
+        $deposit = DB::transaction(function () use ($goal, $validated) {
+            $goal->increment('saved_amount', $validated['amount']);
+
+            return $goal->deposits()->create(['amount' => $validated['amount']]);
+        });
 
         return response()->json([
             'message' => 'Tabungan berhasil ditambahkan',
             'data' => $goal->refresh(),
+            'deposit' => $deposit,
+        ]);
+    }
+
+    public function deposits(Request $request, int $id)
+    {
+        $goal = $request->user()->goals()->findOrFail($id);
+
+        return response()->json([
+            'data' => $goal->deposits()->orderByDesc('id')->get(),
         ]);
     }
 }
