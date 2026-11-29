@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\LoginRequest;
+use App\Http\Requests\RegisterRequest;
 use App\Models\Category;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -11,15 +13,9 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    public function register(Request $request): JsonResponse
+    public function register(RegisterRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'name'      => ['required', 'string', 'max:255'],
-            'email'     => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password'  => ['required', 'string', 'min:8'],
-        ]);
-
-        $user = User::create($data);
+        $user = User::create($request->validated());
 
         Category::createDefaultsFor($user);
 
@@ -29,12 +25,9 @@ class AuthController extends Controller
         ], 201);
     }
 
-    public function login(Request $request): JsonResponse
+    public function login(LoginRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'email'     =>['required', 'email'],
-            'password'  =>['required', 'string'],
-        ]);
+        $data = $request->validated();
 
         $user = User::where('email', $data['email'])->first();
 
@@ -47,18 +40,18 @@ class AuthController extends Controller
         $token = $user->createToken('api-token')->plainTextToken;
 
         return response()->json([
-            'message'  => 'Login berhasil',
-            'user'     => $user,
-            'token'    => $token,
+            'message' => 'Login berhasil',
+            'user'    => $user,
+            'token'   => $token,
         ]);
     }
 
     public function logout(Request $request): JsonResponse
-{
-    $request->user()->currentAccessToken()->delete();
+    {
+        $request->user()->currentAccessToken()->delete();
 
-    return response()->json([
-        'message' => 'Logout berhasil',
-    ]);
-}
+        return response()->json([
+            'message' => 'Logout berhasil',
+        ]);
+    }
 }
