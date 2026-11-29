@@ -1,295 +1,208 @@
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  PiggyBank,
-  TrendingDown,
-  TrendingUp,
-} from 'lucide-react'
-import api from '../services/api'
-import MonthYearPicker from '../components/MonthYearPicker'
-import Skeleton from '../components/Skeleton'
-import { formatRupiah } from '../utils/format'
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { User, Mail, Lock, Tags, ChevronRight, ArrowLeft } from 'lucide-react';
+import toast from 'react-hot-toast';
+import api from '../services/api';
 
-function SkeletonBlock({ className }) {
+const menus = [
+  { key: 'name', icon: User, title: 'Nama', desc: 'Ubah nama tampilan kamu' },
+  { key: 'email', icon: Mail, title: 'Email', desc: 'Ubah alamat email untuk login' },
+  { key: 'password', icon: Lock, title: 'Password', desc: 'Ganti password akun kamu' },
+];
+
+function Field({ label, error, ...props }) {
   return (
-    <div className={`overflow-hidden ${className}`}>
-      <Skeleton className="h-full w-full" />
+    <div>
+      <label className="mb-1 block text-sm font-medium">{label}</label>
+      <input
+        {...props}
+        className="w-full rounded-xl border bg-surface px-3 py-2.5 outline-none focus:ring-2 focus:ring-brand-500"
+      />
+      {error && <p className="mt-1 text-sm text-loss">{error}</p>}
     </div>
-  )
+  );
 }
 
-function MiniCard({ icon: Icon, label, value, iconClass, valueClass }) {
+function SubmitButton({ saving, children }) {
   return (
-    <div className="rounded-2xl border bg-surface p-4 shadow-sm">
-      <span
-        className={`grid h-9 w-9 place-items-center rounded-full ${iconClass}`}
-      >
-        <Icon size={18} />
-      </span>
-      <p className="mt-3 text-sm text-muted">{label}</p>
-      <p className={`mt-1 text-lg font-bold sm:text-xl ${valueClass}`}>
-        {formatRupiah(value)}
-      </p>
-    </div>
-  )
-}
-
-function GoalMini({ goal }) {
-  const target = Number(goal.target_amount)
-  const saved = Number(goal.saved_amount)
-  const percent = Math.min(100, Math.round((saved / target) * 100))
-  const done = saved >= target
-
-  return (
-    <Link
-      to="/goals"
-      className="block rounded-2xl border bg-surface p-4 shadow-sm hover:bg-soft"
+    <button
+      type="submit"
+      disabled={saving}
+      className="w-full rounded-xl bg-brand-600 py-2.5 font-medium text-white shadow-lg shadow-brand-500/30 hover:bg-brand-500 disabled:opacity-60"
     >
-      <div className="flex items-center gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700">
-          <PiggyBank size={20} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-medium">{goal.name}</p>
-          <p className="text-xs text-muted">
-            {formatRupiah(saved)} / {formatRupiah(target)}
-          </p>
-        </div>
-        <span
-          className={`text-sm font-semibold ${done ? 'text-gain' : 'text-brand-700'}`}
-        >
-          {percent}%
-        </span>
-      </div>
-      <div className="mt-3 h-2 overflow-hidden rounded-full bg-soft">
-        <div
-          className={`h-full rounded-full ${
-            done ? 'bg-gain' : 'bg-gradient-to-r from-brand-500 to-brand-700'
-          }`}
-          style={{ width: `${percent}%` }}
-        />
-      </div>
-    </Link>
-  )
+      {saving ? 'Menyimpan...' : children}
+    </button>
+  );
 }
 
-export default function Dashboard() {
-  const user = JSON.parse(localStorage.getItem('user') || '{}')
-  const now = new Date()
+function ProfileForm({ field }) {
+  const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('user') || '{}'));
+  const [value, setValue] = useState(user[field] || '');
+  const [errors, setErrors] = useState({});
+  const [saving, setSaving] = useState(false);
 
-  const [month, setMonth] = useState(now.getMonth() + 1)
-  const [year, setYear] = useState(now.getFullYear())
-  const [data, setData] = useState(null)
-  const [goals, setGoals] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-
-  useEffect(() => {
-    let cancelled = false
-
-    api
-      .get('/dashboard', { params: { month, year } })
-      .then((res) => {
-        if (cancelled) return
-        setData(res.data.data)
-        setError('')
-      })
-      .catch(() => {
-        if (!cancelled) setError('Gagal memuat dashboard')
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false)
-      })
-
-    return () => {
-      cancelled = true
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setErrors({});
+    setSaving(true);
+    try {
+      const res = await api.put('/user', {
+        name: user.name,
+        email: user.email,
+        [field]: value,
+      });
+      localStorage.setItem('user', JSON.stringify(res.data.user));
+      setUser(res.data.user);
+      toast.success(res.data.message);
+    } catch (err) {
+      const apiErrors = err.response?.data?.errors;
+      if (apiErrors) setErrors(apiErrors);
+      else toast.error('Terjadi kesalahan, coba lagi');
+    } finally {
+      setSaving(false);
     }
-  }, [month, year])
-
-  // Goals tidak bergantung pada bulan, jadi cukup diambil sekali
-  useEffect(() => {
-    let cancelled = false
-
-    api
-      .get('/goals')
-      .then((res) => {
-        if (!cancelled) setGoals(res.data.data)
-      })
-      .catch(() => {
-        if (!cancelled) setGoals([])
-      })
-
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  const handlePeriodChange = (newMonth, newYear) => {
-    setLoading(true)
-    setMonth(newMonth)
-    setYear(newYear)
   }
 
   return (
-    <div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="text-sm text-muted">Selamat datang kembali,</p>
-          <h1 className="text-2xl font-bold">{user.name}</h1>
-        </div>
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <Field
+        label={field === 'name' ? 'Nama baru' : 'Email baru'}
+        type={field === 'email' ? 'email' : 'text'}
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        error={errors[field]?.[0]}
+        required
+      />
+      <SubmitButton saving={saving}>Simpan</SubmitButton>
+    </form>
+  );
+}
 
-        <div className="flex items-center gap-2">
-          <Link
-            to="/goals"
-            title="Goals"
-            aria-label="Goals"
-            className="grid h-10 w-10 place-items-center rounded-xl border bg-surface text-brand-700 hover:bg-soft"
-          >
-            <PiggyBank size={20} />
-          </Link>
-          <MonthYearPicker month={month} year={year} onChange={handlePeriodChange} />
+function PasswordForm() {
+  const empty = { current_password: '', password: '', password_confirmation: '' };
+  const [form, setForm] = useState(empty);
+  const [errors, setErrors] = useState({});
+  const [saving, setSaving] = useState(false);
+
+  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setErrors({});
+    setSaving(true);
+    try {
+      const res = await api.put('/user/password', form);
+      toast.success(res.data.message);
+      setForm(empty);
+    } catch (err) {
+      const apiErrors = err.response?.data?.errors;
+      if (apiErrors) setErrors(apiErrors);
+      else toast.error('Terjadi kesalahan, coba lagi');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <Field
+        label="Password lama"
+        type="password"
+        value={form.current_password}
+        onChange={set('current_password')}
+        error={errors.current_password?.[0]}
+        required
+      />
+      <Field
+        label="Password baru (minimal 8 karakter)"
+        type="password"
+        value={form.password}
+        onChange={set('password')}
+        error={errors.password?.[0]}
+        required
+      />
+      <Field
+        label="Ulangi password baru"
+        type="password"
+        value={form.password_confirmation}
+        onChange={set('password_confirmation')}
+        required
+      />
+      <SubmitButton saving={saving}>Ganti Password</SubmitButton>
+    </form>
+  );
+}
+
+export default function Settings() {
+  const [active, setActive] = useState(null);
+  const user = JSON.parse(localStorage.getItem('user') || '{}');
+  const current = menus.find((m) => m.key === active);
+
+  if (current) {
+    return (
+      <div className="mx-auto max-w-lg">
+        <button
+          onClick={() => setActive(null)}
+          className="mb-4 flex items-center gap-2 text-sm text-muted hover:text-ink"
+        >
+          <ArrowLeft size={18} /> Kembali
+        </button>
+        <h1 className="text-2xl font-bold">{current.title}</h1>
+        <p className="mb-5 text-sm text-muted">{current.desc}</p>
+        <div className="rounded-2xl border bg-surface p-5">
+          {active === 'password' ? <PasswordForm /> : <ProfileForm field={active} />}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-lg">
+      <h1 className="text-2xl font-bold">Settings</h1>
+      <p className="mb-5 text-sm text-muted">Atur profil dan keamanan akun kamu.</p>
+
+      <div className="mb-5 flex items-center gap-4 rounded-2xl border bg-surface p-5">
+        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-100 text-xl font-bold text-brand-700">
+          {(user.name || '?').charAt(0).toUpperCase()}
+        </div>
+        <div className="min-w-0">
+          <p className="truncate font-semibold">{user.name}</p>
+          <p className="truncate text-sm text-muted">{user.email}</p>
         </div>
       </div>
 
-      {error && (
-        <p className="mt-4 rounded-xl bg-loss/15 p-3 text-sm text-loss">
-          {error}
-        </p>
-      )}
+      <div className="divide-y overflow-hidden rounded-2xl border bg-surface">
+        {menus.map(({ key, icon: Icon, title, desc }) => (
+          <button
+            key={key}
+            onClick={() => setActive(key)}
+            className="flex w-full items-center gap-4 p-4 text-left hover:bg-soft"
+          >
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+              <Icon size={20} />
+            </span>
+            <span className="flex-1">
+              <span className="block font-medium">{title}</span>
+              <span className="block text-sm text-muted">{desc}</span>
+            </span>
+            <ChevronRight size={18} className="text-muted" />
+          </button>
+        ))}
+      </div>
 
-      {loading && (
-        <div className="mt-5 space-y-4">
-          <SkeletonBlock className="h-40 rounded-3xl" />
-          <div className="grid grid-cols-2 gap-4">
-            <SkeletonBlock className="h-28 rounded-2xl" />
-            <SkeletonBlock className="h-28 rounded-2xl" />
-          </div>
-          <div className="space-y-2">
-            {[1, 2, 3, 4, 5].map((n) => (
-              <SkeletonBlock key={n} className="h-14 rounded-2xl" />
-            ))}
-          </div>
-        </div>
-      )}
-
-      {!loading && data && (
-        <>
-          <div className="relative mt-5 overflow-hidden rounded-3xl bg-gradient-to-br from-brand-500 to-brand-700 p-6 text-white shadow-xl shadow-brand-500/30 ring-1 ring-white/20">
-            <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full border bg-surface/10" />
-            <div className="absolute -bottom-12 right-16 h-32 w-32 rounded-full border bg-surface/10" />
-
-            <p className="relative text-sm text-white/80">Saldo Total</p>
-            <p className="relative mt-1 text-3xl font-bold sm:text-4xl">
-              {formatRupiah(data.total_balance)}
-            </p>
-            <p className="relative mt-4 inline-block rounded-full border bg-surface/20 px-3 py-1 text-xs font-medium">
-              {data.summary.balance < 0 ? '-' : '+'}{' '}
-              {formatRupiah(Math.abs(data.summary.balance))} bulan ini
-            </p>
-          </div>
-
-          <div className="mt-4 grid grid-cols-2 gap-4">
-            <MiniCard
-              icon={TrendingUp}
-              label="Pemasukan"
-              value={data.summary.income}
-              iconClass="bg-gain/15 text-gain"
-              valueClass="text-gain"
-            />
-            <MiniCard
-              icon={TrendingDown}
-              label="Pengeluaran"
-              value={data.summary.expense}
-              iconClass="bg-loss/15 text-loss"
-              valueClass="text-loss"
-            />
-          </div>
-
-          {goals && (
-            <>
-              <div className="mt-6 flex items-center justify-between">
-                <h2 className="text-lg font-semibold">Goals</h2>
-                <Link
-                  to="/goals"
-                  className="text-sm font-medium text-brand-600 hover:underline"
-                >
-                  Lihat semua
-                </Link>
-              </div>
-
-              {goals.length === 0 ? (
-                <Link
-                  to="/goals"
-                  className="mt-3 flex items-center gap-3 rounded-2xl border border-dashed bg-surface p-4 text-muted hover:bg-soft"
-                >
-                  <PiggyBank size={22} />
-                  Belum ada goal. Buat goal pertama kamu
-                </Link>
-              ) : (
-                <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                  {goals.slice(0, 2).map((g) => (
-                    <GoalMini key={g.id} goal={g} />
-                  ))}
-                </div>
-              )}
-            </>
-          )}
-
-          <div className="mt-6 flex items-center justify-between">
-            <h2 className="text-lg font-semibold">Transaksi Terbaru</h2>
-            <Link
-              to="/transactions"
-              className="text-sm font-medium text-brand-600 hover:underline"
-            >
-              Lihat semua
-            </Link>
-          </div>
-
-          {data.recent_transactions.length === 0 ? (
-            <p className="mt-2 text-muted">Belum ada transaksi.</p>
-          ) : (
-            <ul className="mt-3 divide-y divide-line overflow-hidden rounded-2xl border bg-surface shadow-sm">
-              {data.recent_transactions.map((t) => {
-                const isIncome = t.type === 'income'
-                return (
-                  <li key={t.id} className="flex items-center gap-3 p-4">
-                    <span
-                      className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${
-                        isIncome
-                          ? 'bg-gain/15 text-gain'
-                          : 'bg-loss/15 text-loss'
-                      }`}
-                    >
-                      {isIncome ? (
-                        <ArrowDownLeft size={18} />
-                      ) : (
-                        <ArrowUpRight size={18} />
-                      )}
-                    </span>
-
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-medium">{t.title}</p>
-                      <p className="text-xs text-muted">
-                        {t.category?.name} · {t.date}
-                      </p>
-                    </div>
-
-                    <span
-                      className={`whitespace-nowrap text-sm font-semibold ${
-                        isIncome ? 'text-gain' : 'text-loss'
-                      }`}
-                    >
-                      {isIncome ? '+' : '-'} {formatRupiah(t.amount)}
-                    </span>
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-        </>
-      )}
+      <Link
+        to="/categories"
+        className="mt-3 flex items-center gap-4 rounded-2xl border bg-surface p-4 hover:bg-soft"
+      >
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+          <Tags size={20} />
+        </span>
+        <span className="flex-1">
+          <span className="block font-medium">Kategori</span>
+          <span className="block text-sm text-muted">Kelola kategori pemasukan dan pengeluaran</span>
+        </span>
+        <ChevronRight size={18} className="text-muted" />
+      </Link>
     </div>
-  )
+  );
 }
