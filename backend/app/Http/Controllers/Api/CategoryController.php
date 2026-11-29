@@ -3,9 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreCategoryRequest;
+use App\Http\Requests\UpdateCategoryRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class CategoryController extends Controller
 {
@@ -20,69 +21,41 @@ class CategoryController extends Controller
         return response()->json(['data' => $categories]);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreCategoryRequest $request): JsonResponse
     {
-    $user = $request->user();
+        $category = $request->user()->categories()->create($request->validated());
 
-    $data = $request->validate([
-        'type' => ['required', Rule::in(['income', 'expense'])],
-        'name' => [
-            'required', 'string', 'max:100',
-            Rule::unique('categories')->where(
-                fn ($query) => $query
-                    ->where('user_id', $user->id)
-                    ->where('type', $request->input('type'))
-            ),
-        ],
-    ]);
-
-    $category = $user->categories()->create($data);
-
-    return response()->json([
-        'message' => 'Kategori berhasil dibuat',
-        'data'    => $category,
-    ], 201);
+        return response()->json([
+            'message' => 'Kategori berhasil dibuat',
+            'data'    => $category,
+        ], 201);
     }
 
-    public function update(Request $request, int $id): JsonResponse
+    public function update(UpdateCategoryRequest $request, int $id): JsonResponse
     {
-    $user = $request->user();
-    $category = $user->categories()->findOrFail($id);
+        $category = $request->user()->categories()->findOrFail($id);
 
-    $data = $request->validate([
-        'name' => [
-            'required', 'string', 'max:100',
-            Rule::unique('categories')
-                ->where(
-                    fn ($query) => $query
-                        ->where('user_id', $user->id)
-                        ->where('type', $category->type)
-                )
-                ->ignore($category->id),
-        ],
-    ]);
+        $category->update($request->validated());
 
-    $category->update($data);
-
-    return response()->json([
-        'message' => 'Kategori berhasil diubah',
-        'data'    => $category,
-    ]);
+        return response()->json([
+            'message' => 'Kategori berhasil diubah',
+            'data'    => $category,
+        ]);
     }
 
     public function destroy(Request $request, int $id): JsonResponse
     {
-    $category = $request->user()->categories()->findOrFail($id);
+        $category = $request->user()->categories()->findOrFail($id);
 
-    if ($category->transactions()->exists()) {
-        return response()->json([
-            'message' => 'Kategori masih dipakai transaksi, pindahkan transaksinya dulu',
-        ], 409);
+        // Konflik dengan data lain => 409
+        if ($category->transactions()->exists()) {
+            return response()->json([
+                'message' => 'Kategori masih dipakai transaksi, pindahkan transaksinya dulu',
+            ], 409);
+        }
+
+        $category->delete();
+
+        return response()->json(['message' => 'Kategori berhasil dihapus']);
     }
-
-    $category->delete();
-
-    return response()->json(['message' => 'Kategori berhasil dihapus']);
-    }
-
 }
