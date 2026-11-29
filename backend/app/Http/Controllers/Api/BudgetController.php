@@ -4,7 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use App\Http\Requests\StoreBudgetRequest;
+use App\Http\Requests\UpdateBudgetRequest;
 
 class BudgetController extends Controller
 {
@@ -54,60 +55,38 @@ class BudgetController extends Controller
         return response()->json(['data' => $data]);
     }
 
-    public function store(Request $request)
+    public function store(StoreBudgetRequest $request)
     {
         $user = $request->user();
+        $data = $request->validated();
 
-        $data = $request->validate([
-            'category_id' => [
-                'required',
-                'integer',
-                Rule::exists('categories', 'id')->where('user_id', $user->id),
-            ],
-            'amount' => ['required', 'numeric', 'gt:0', 'max:9999999999999'],
-            'month'  => ['required', 'integer', 'between:1,12'],
-            'year'   => ['required', 'integer', 'between:2000,2100'],
-        ]);
+        // Konflik dengan data yang sudah ada => 409, bukan 422
+        $already = $user->budgets()
+            ->where('category_id', $data['category_id'])
+            ->where('month', $data['month'])
+            ->where('year', $data['year'])
+            ->exists();
 
-            $category = $user->categories()->findOrFail($data['category_id']);
-
-            if ($category->type !== 'expense') {
-                return response()->json([
-                    'message' => 'Budget hanya untuk kategori pengeluaran',
-                    'errors'  => ['category_id' => ['Budget hanya untuk kategori pengeluaran']],
-            ], 422);
-        }
-
-            $already = $user->budgets()
-                ->where('category_id', $data['category_id'])
-                ->where('month', $data['month'])
-                ->where('year', $data['year'])
-                ->exists();
-
-            if ($already) {
-                return response()->json([
-                    'message' => 'Budget kategori ini untuk bulan tersebut sudah ada',
+        if ($already) {
+            return response()->json([
+                'message' => 'Budget kategori ini untuk bulan tersebut sudah ada',
             ], 409);
         }
 
-            $budget = $user->budgets()->create($data);
-            $budget->load('category');
+        $budget = $user->budgets()->create($data);
+        $budget->load('category');
 
-            return response()->json([
-                'message' => 'Budget berhasil dibuat',
-                'data'    => $budget,
+        return response()->json([
+            'message' => 'Budget berhasil dibuat',
+            'data'    => $budget,
         ], 201);
     }
 
-        public function update(Request $request, $id)
+    public function update(UpdateBudgetRequest $request, $id)
     {
         $budget = $request->user()->budgets()->findOrFail($id);
 
-        $data = $request->validate([
-            'amount' => ['required', 'numeric', 'gt:0', 'max:9999999999999'],
-        ]);
-
-        $budget->update($data);
+        $budget->update($request->validated());
         $budget->load('category');
 
         return response()->json([
