@@ -6,35 +6,13 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use App\Http\Requests\TransactionRequest;
 
 class TransactionController extends Controller
 {
-    public function store(Request $request): JsonResponse
+    public function store(TransactionRequest $request): JsonResponse
     {
-        $user = $request->user();
-
-        $data = $request->validate([
-            'category_id' => [
-                'required', 'integer',
-                Rule::exists('categories', 'id')->where('user_id', $user->id),
-            ],
-            'title'       => ['required', 'string', 'max:255'],
-            'amount'      => ['required', 'numeric', 'gt:0', 'max:9999999999999'],
-            'type'        => ['required', Rule::in(['income', 'expense'])],
-            'date'        => ['required', 'date'],
-            'description' => ['nullable', 'string', 'max:1000'],
-        ]);
-
-        $category = $user->categories()->findOrFail($data['category_id']);
-
-        if ($category->type !== $data['type']) {
-            return response()->json([
-                'message' => 'Jenis transaksi harus sama dengan jenis kategori',
-                'errors'  => ['type' => ['Jenis transaksi harus sama dengan jenis kategori']],
-            ], 422);
-        }
-
-        $transaction = $user->transactions()->create($data);
+        $transaction = $request->user()->transactions()->create($request->validated());
         $transaction->load('category');
 
         return response()->json([
@@ -42,6 +20,7 @@ class TransactionController extends Controller
             'data'    => $transaction,
         ], 201);
     }
+
     public function index(Request $request)
     {
         $filters = $request->validate([
@@ -124,33 +103,11 @@ class TransactionController extends Controller
         return response()->json(['message' => 'Transaksi berhasil dihapus']);
     }
 
-    public function update(Request $request, int $id): JsonResponse
+    public function update(TransactionRequest $request, int $id): JsonResponse
     {
-        $user = $request->user();
-        $transaction = $user->transactions()->findOrFail($id);
+        $transaction = $request->user()->transactions()->findOrFail($id);
 
-        $data = $request->validate([
-            'category_id' => [
-                'required', 'integer',
-                Rule::exists('categories', 'id')->where('user_id', $user->id),
-            ],
-            'title'        =>['required', 'string', 'max:255'],
-            'amount'       =>['required', 'numeric', 'gt:0', 'max:9999999999999'],
-            'type'         =>['required', Rule::in(['income', 'expense'])],
-            'date'         =>['required', 'date'],
-            'description'  =>['nullable', 'string', 'max:1000'],
-        ]);
-
-        $category = $user->categories()->findOrFail($data['category_id']);
-
-        if ($category->type !== $data['type']) {
-            return response()->json([
-                'message' => 'Jenis transaksi harus sama dengan jenis kategori',
-                'errors'  => ['type' => ['Jenis transaksi harus sama dengan jenis kategori']],
-            ], 422);
-        }
-
-        $transaction->update($data);
+        $transaction->update($request->validated());
         $transaction->load('category');
 
         return response()->json([
