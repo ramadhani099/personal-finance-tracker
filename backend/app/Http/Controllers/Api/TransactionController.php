@@ -35,7 +35,7 @@ class TransactionController extends Controller
             ->with('category')
             ->when($filters['type'] ?? null, fn ($q, $type) => $q->where('type', $type))
             ->when($filters['category_id'] ?? null, fn ($q, $id) => $q->where('category_id', $id))
-            ->when($filters['search'] ?? null, fn ($q, $s) => $q->where('title', 'like', "%{$s}%"))
+            ->when($filters['search'] ?? null, fn ($q, $s) => $q->whereLike('title', "%{$s}%"))
             ->when($filters['from'] ?? null, fn ($q, $d) => $q->whereDate('date', '>=', $d))
             ->when($filters['to'] ?? null, fn ($q, $d) => $q->whereDate('date', '<=', $d))
             ->orderByDesc('date')

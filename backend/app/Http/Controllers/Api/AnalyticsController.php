@@ -38,7 +38,7 @@ class AnalyticsController extends Controller
         // 2. Tren 12 bulan (untuk bar/line chart)
         $rows = $user->transactions()
             ->whereYear('date', $year)
-            ->selectRaw('MONTH(date) as month, type, SUM(amount) as total')
+            ->selectRaw('EXTRACT(MONTH FROM date) as month, type, SUM(amount) as total')
             ->groupBy('month', 'type')
             ->get();
 
@@ -47,7 +47,7 @@ class AnalyticsController extends Controller
             $trend[] = ['month' => $m, 'income' => 0.0, 'expense' => 0.0];
         }
         foreach ($rows as $row) {
-            $trend[$row->month - 1][$row->type] = (float) $row->total;
+                    $trend[(int) $row->month - 1][$row->type] = (float) $row->total;
         }
 
         return response()->json([
