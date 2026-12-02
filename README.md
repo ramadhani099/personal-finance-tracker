@@ -60,7 +60,7 @@ personal-finance-tracker/
 
 ### Prerequisites
 
-PHP 8.3+, Composer, Node.js 20+, PostgreSQL 15+ (for example via Postgres.app on macOS).
+PHP 8.4+, Composer, Node.js 20+, PostgreSQL 15+ (for example via Postgres.app on macOS).
 
 ### 1. Backend
 
