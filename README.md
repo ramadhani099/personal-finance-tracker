@@ -45,7 +45,7 @@ and per-user data isolation.
 |----------|------------|
 | Frontend | React, Vite, React Router, Axios, Tailwind CSS v4, Recharts, Lucide |
 | Backend  | Laravel, Laravel Sanctum, Eloquent ORM |
-| Database | MySQL |
+| Database | PostgreSQL |
 
 ## Project Structure
 
@@ -60,7 +60,7 @@ personal-finance-tracker/
 
 ### Prerequisites
 
-PHP 8.3+, Composer, Node.js 20+, MySQL (for example via MAMP or XAMPP).
+PHP 8.3+, Composer, Node.js 20+, PostgreSQL 15+ (for example via Postgres.app on macOS).
 
 ### 1. Backend
 
@@ -71,8 +71,8 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-Create an empty MySQL database (for example `finance_tracker`), then set your
-database credentials in `backend/.env` (`DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT`,
+Create an empty PostgreSQL database (for example `createdb finance_tracker`), then set
+your database credentials in `backend/.env` (`DB_CONNECTION=pgsql`, `DB_HOST`, `DB_PORT`,
 `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`). Then run:
 
 ```bash
