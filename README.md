@@ -60,7 +60,7 @@ personal-finance-tracker/
 
 ### Prerequisites
 
-PHP 8.2+, Composer, Node.js 20+, MySQL (for example via MAMP or XAMPP).
+PHP 8.3+, Composer, Node.js 20+, MySQL (for example via MAMP or XAMPP).
 
 ### 1. Backend
 

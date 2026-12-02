@@ -86,4 +86,19 @@ class AuthTest extends TestCase
             ->assertOk()
             ->assertJsonFragment(['email' => $user->email]);
     }
+
+    public function test_login_is_rate_limited_after_too_many_attempts(): void
+    {
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson('/api/login', [
+                'email' => 'nobody@example.com',
+                'password' => 'salah-total',
+            ]);
+        }
+
+        $this->postJson('/api/login', [
+            'email' => 'nobody@example.com',
+            'password' => 'salah-total',
+        ])->assertStatus(429);
+    }
 }
