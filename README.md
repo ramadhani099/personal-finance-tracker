@@ -1,8 +1,8 @@
 # Personal Finance Tracker
 
+[![Tests](https://github.com/ramadhani099/personal-finance-tracker/actions/workflows/tests.yml/badge.svg)](https://github.com/ramadhani099/personal-finance-tracker/actions/workflows/tests.yml)
+
 A full stack web app to track income, expenses, monthly budgets and savings goals.
-Built with **Laravel** (REST API) and **React**, with token-based authentication
-and per-user data isolation.
 
 ## Screenshots
 
