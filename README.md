@@ -4,6 +4,10 @@
 
 A full stack web app to track income, expenses, monthly budgets and savings goals.
 
+**Live demo:** https://personal-finance-tracker-app-five.vercel.app
+
+> The demo runs on free tiers. The first request after a period of inactivity can take a few seconds while the database wakes up.
+
 ## Screenshots
 
 <p align="center">
@@ -94,9 +98,31 @@ npm run dev
 The app runs at `http://localhost:5173`. The API address is configured through
 `VITE_API_URL` in `frontend/.env`.
 
+## Deployment
+
+```
+Browser → Frontend (Vercel) → Laravel API (Vercel) → PostgreSQL (Neon)
+```
+
+| Part     | Host | Notes |
+|----------|------|-------|
+| Frontend | Vercel | Static Vite build, SPA rewrite in `frontend/vercel.json` |
+| Backend  | Vercel (serverless PHP) | `backend/vercel.json`, entry point `backend/api/index.php` |
+| Database | Neon (PostgreSQL) | Free tier, scales to zero when idle |
+| CI       | GitHub Actions | 17 backend tests on a real PostgreSQL service container |
+
+Environment variables (set in the Vercel dashboard, never committed):
+
+- Backend: `APP_KEY`, `DB_*`, `API_PREFIX=v1`, `CORS_ALLOWED_ORIGINS` (the frontend URL)
+- Frontend: `VITE_API_URL` (the backend URL including the prefix)
+
+Production runs on a read-only filesystem, so cache, session and view paths
+are pointed to `/tmp` or the `array` driver, and logs go to stderr.
+
 ## API Overview
 
-All endpoints are prefixed with `/api`. Endpoints marked with a lock require
+All endpoints are prefixed with `/api` locally (configurable via `API_PREFIX`;
+the hosted demo uses `/v1`). Endpoints marked with a lock require
 the header `Authorization: Bearer <token>`.
 
 | Method | Endpoint | Description | Auth |
